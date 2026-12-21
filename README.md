@@ -4,20 +4,17 @@
 
 ### From model library to printer
 
-A self-hosted 3D printing workspace. Keep models from local folders, NAS, and S3 in one library, preview meshes and G-code, plan costs and filament, and send tested revisions to your printers.
+A self-hosted 3D printing workspace. Keep models from local folders, NAS, and S3 in one library, preview meshes and G-code, plan costs and filament, and send tested revisions to your printers. This fork integrate `Orcaslicer Web` to generate G-Codes, and integrate G-Code file into the model information.
 
 [![Release](https://img.shields.io/github/v/release/xiao-villamor/PrintStash?style=flat&label=Release&labelColor=252c36&color=414b5b)](https://github.com/xiao-villamor/PrintStash/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/xiao-villamor/PrintStash/ci.yml?branch=main&style=flat&label=CI&labelColor=252c36)](https://github.com/xiao-villamor/PrintStash/actions/workflows/ci.yml)
 [![Docker on GHCR](https://img.shields.io/badge/Docker-GHCR-414b5b?style=flat&labelColor=252c36&logo=docker&logoColor=white)](https://github.com/xiao-villamor/PrintStash/pkgs/container/printstash)
 [![License: Elastic-2.0](https://img.shields.io/badge/License-Elastic--2.0-414b5b?style=flat&labelColor=252c36)](./LICENSE)
 [![Core: stable](https://img.shields.io/badge/Core-Stable-225b48?style=flat&labelColor=252c36)](#project-status--roadmap)
 [![Integrations: beta](https://img.shields.io/badge/Integrations-Beta-714b27?style=flat&labelColor=252c36)](#printer-compatibility)
 
-[**Quick Start**](#quick-start) · [**Documentation**](https://www.printstash.org/en/docs/) · [**Releases**](https://github.com/xiao-villamor/PrintStash/releases) · [**Contributing**](#contributing)
+[**Quick Start**](#quick-start) · [**Documentation**](https://www.printstash.org/en/docs/) · [**Contributing**](#contributing)
 
 </div>
-
-https://github.com/user-attachments/assets/62b11a85-ad33-407d-8043-fc969ba361d6
 
 ## Quick Start
 
@@ -31,11 +28,7 @@ The default is one container, SQLite, and a persistent volume at `/data`.
 
 ```bash
 mkdir -p printstash && cd printstash &&
-release_url=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/xiao-villamor/PrintStash/releases/latest) &&
-release_tag=${release_url##*/} &&
-printf '%s\n' "$release_tag" | grep -Eq '^v[0-9]+[.][0-9]+[.][0-9]+$' &&
-curl -fsSL "https://raw.githubusercontent.com/xiao-villamor/PrintStash/$release_tag/docker-compose.yml" -o docker-compose.yml &&
-printf 'PRINTSTASH_VERSION=%s\n' "${release_tag#v}" > .env &&
+curl "https://github.com/RafaelReyesCarmona/PrintStash/raw/refs/heads/main/docker-compose.yml" -o docker-compose.yml &&
 docker compose up -d
 ```
 
@@ -68,7 +61,8 @@ read the [upgrade notes](#project-status--roadmap) first.
   API keys, and OIDC. Use verified backups, file audits, and trash recovery.
   Keep separate backups of originals on Library sources.
 
-**PrintStash does not slice models or verify that G-code is safe for your printer.**
+**PrintStash can slice models and generate G-code for your printer througt `OrcaSlicer Web`.**
+
 STL, 3MF, OBJ, GLB/glTF, PLY, Rhino 3DM, FBX, STEP/STP, DXF, G-code, and `.bgcode` are accepted; DXF has no preview,
 and BGCODE conversion has [limits](https://www.printstash.org/en/docs/reference/known-limitations/#files-and-previews).
 Print queues use plain-text G-code. Material or nozzle mismatches block

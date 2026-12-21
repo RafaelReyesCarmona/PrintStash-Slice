@@ -1,4 +1,4 @@
-import json, os, subprocess, uuid
+import json, re, os, shlex, subprocess, uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query
@@ -25,6 +25,9 @@ TEMP_DIR.mkdir(parents=True, exist_ok=True)
 (CUSTOM_PROFILES_DIR / "filament").mkdir(parents=True, exist_ok=True)
 (CUSTOM_PROFILES_DIR / "process").mkdir(parents=True, exist_ok=True)
 
+SCRIPTS_DIR = Path(os.getenv("ORCA_SCRIPTS_DIR", "/opt/orca/post_scripts"))
+SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
+
 _PROFILES_CACHE: Optional[Dict[str, List[Dict[str, Any]]]] = None
 
 
@@ -36,7 +39,7 @@ class SliceRequest(BaseModel):
     process_profile: str
     overrides: Dict[str, Any] = {}
     post_process_script: Optional[str] = None
-
+    stepweave_config: Optional[Dict[str, Any]] = None
 
 class InspectProfileRequest(BaseModel):
     printer_profile: str
@@ -48,7 +51,36 @@ class SaveCustomProfileRequest(BaseModel):
     category: str
     name: str
     base_profile: str
-    overrides: Dict[str, Any]
+    overrides: dict[str, Any] = {}
+    mode: str = "create"
+    profile_id: str | None = None
+    associated_filament_id: str | None = None
+    associated_filament_name: str | None = None
+
+
+def flatten_profile_json(raw: Dict[str, Any]) -> Dict[str, Any]:
+    """Desempaqueta el formato versionado {'settings': {key: {ver: val}}} a un dict plano de OrcaSlicer."""
+    if "settings" not in raw or not isinstance(raw["settings"], dict):
+        return dict(raw)
+
+    flat: Dict[str, Any] = {}
+    if "name" in raw and raw["name"]:
+        flat["name"] = raw["name"]
+
+    for key, ver_map in raw["settings"].items():
+        if not isinstance(ver_map, dict):
+            if ver_map is not None:
+                flat[key] = ver_map
+            continue
+        # Ordenar versiones semánticas ("2.2.0", "2.3.2", "2.5.0") y tomar el último valor no None
+        chosen = None
+        for ver in sorted(ver_map.keys(), key=lambda s: [int(p) if p.isdigit() else 0 for p in s.split(".")]):
+            if ver_map[ver] is not None:
+                chosen = ver_map[ver]
+        if chosen is not None:
+            flat[key] = chosen
+
+    return flat
 
 
 def build_profiles_cache(force: bool = False) -> Dict[str, List[Dict[str, Any]]]:
@@ -66,8 +98,10 @@ def build_profiles_cache(force: bool = False) -> Dict[str, List[Dict[str, Any]]]
         for p in root.rglob("*.json"):
             if any(part.startswith("_") for part in p.parts):
                 continue
+
             try:
-                raw = json.loads(p.read_text(encoding="utf-8"))
+                raw_file = json.loads(p.read_text(encoding="utf-8"))
+                raw = flatten_profile_json(raw_file)
             except Exception:
                 continue
 
@@ -85,6 +119,8 @@ def build_profiles_cache(force: bool = False) -> Dict[str, List[Dict[str, Any]]]
                 "brand": brand,
                 "is_custom": is_custom,
                 "compatible_printers": raw.get("compatible_printers", []),
+                "associated_filament_id": raw.get("associated_filament_id") or raw_file.get("associated_filament_id"),
+                "associated_filament_name": raw.get("associated_filament_name") or raw_file.get("associated_filament_name"),
             }
 
             if "/machine/" in rel:
@@ -102,21 +138,48 @@ def build_profiles_cache(force: bool = False) -> Dict[str, List[Dict[str, Any]]]
     return _PROFILES_CACHE
 
 
+_ALL_JSON_BY_NAME: Optional[Dict[str, Path]] = None
+
+
+def get_json_index() -> Dict[str, Path]:
+    global _ALL_JSON_BY_NAME
+    if _ALL_JSON_BY_NAME is not None:
+        return _ALL_JSON_BY_NAME
+    idx: Dict[str, Path] = {}
+    root = PROFILES_DIR / "profiles" / "orcaslicer"
+    if root.exists():
+        for p in root.rglob("*.json"):
+            idx[p.stem] = p
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(d.get("name"), str) and d["name"]:
+                    idx[d["name"]] = p
+            except Exception:
+                pass
+    _ALL_JSON_BY_NAME = idx
+    return idx
+
+
 def resolve_inherited_profile(profile_rel_path: str) -> Dict[str, Any]:
-    target_path = PROFILES_DIR / profile_rel_path
+    clean_rel = profile_rel_path.removeprefix("/opt/profiles-db/").lstrip("/")
+    target_path = PROFILES_DIR / clean_rel
     if not target_path.exists():
         raise FileNotFoundError(f"Perfil no encontrado: {profile_rel_path}")
 
-    brand_dir = target_path.parent.parent
-    data = json.loads(target_path.read_text(encoding="utf-8"))
+    raw_file = json.loads(target_path.read_text(encoding="utf-8"))
+    data = flatten_profile_json(raw_file)
 
     parent_name = data.get("inherits")
     if parent_name:
-        candidates = list(brand_dir.rglob(f"{parent_name}.json"))
-        if not candidates:
-            candidates = list((PROFILES_DIR / "profiles" / "orcaslicer").rglob(f"{parent_name}.json"))
-        if candidates:
-            parent_rel = str(candidates[0].relative_to(PROFILES_DIR)).replace("\\", "/")
+        idx = get_json_index()
+        parent_file = idx.get(parent_name)
+        if not parent_file:
+            for k, p in idx.items():
+                if k.lower() == parent_name.lower():
+                    parent_file = p
+                    break
+        if parent_file and parent_file != target_path:
+            parent_rel = str(parent_file.relative_to(PROFILES_DIR)).replace("\\", "/")
             merged = resolve_inherited_profile(parent_rel)
             merged.update(data)
             data = merged
@@ -165,6 +228,22 @@ def sanitize_orca_json(data: Dict[str, Any]) -> Dict[str, Any]:
             cleaned[k] = v
     return cleaned
 
+@app.get("/scripts")
+def list_scripts():
+    SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
+    items = []
+    for f in sorted(SCRIPTS_DIR.iterdir()):
+        if f.is_file() and f.suffix in (".py", ".sh", ".pl"):
+            desc = ""
+            try:
+                for line in f.read_text(encoding="utf-8", errors="ignore").splitlines()[:8]:
+                    if "DESC:" in line:
+                        desc = line.split("DESC:", 1)[1].strip()
+                        break
+            except Exception:
+                pass
+            items.append({"name": f.name, "description": desc})
+    return {"scripts": items}
 
 @app.get("/brands")
 def list_brands():
@@ -226,17 +305,23 @@ def inspect_profiles(req: InspectProfileRequest):
 
     keys_of_interest = [
         "layer_height", "initial_layer_print_height", "wall_loops", "top_shell_layers",
-        "bottom_shell_layers", "sparse_infill_density", "sparse_infill_pattern",
+        "bottom_shell_layers", "seam_position", "alternate_extra_wall",
+        "sparse_infill_density", "sparse_infill_pattern",
         "outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "travel_speed",
-        "enable_support", "support_type", "brim_type", "brim_width",
+        "enable_support", "support_type", "support_threshold_angle", "support_on_build_plate_only",
+        "support_top_z_distance", "support_interface_pattern",
+        "brim_type", "brim_width",
         "nozzle_temperature", "nozzle_temperature_initial_layer",
         "hot_plate_temp", "hot_plate_temp_initial_layer", "filament_flow_ratio",
     ]
+
     merged = {**proc, **fil}
-    extracted = {
-        k: (merged[k][0] if isinstance(merged[k], list) else merged[k])
-        for k in keys_of_interest if k in merged
-    }
+    extracted = {}
+    for k in keys_of_interest:
+        if k in merged:
+            val = merged[k][0] if isinstance(merged[k], list) else merged[k]
+            if val is not None and str(val) != "nil":
+                extracted[k] = val
     return {"values": extracted}
 
 
@@ -245,26 +330,78 @@ def save_custom_profile(req: SaveCustomProfileRequest):
     if req.category not in ("filament", "process"):
         raise HTTPException(status_code=400, detail="Categoría inválida")
 
+    category_dir = (CUSTOM_PROFILES_DIR / req.category).resolve()
+    category_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Determinar archivo destino (sobrescribir si es update en custom, o crear nuevo)
+    if req.mode == "update" and req.profile_id:
+        rel_path = req.profile_id.removeprefix("custom/")
+        out_path = (CUSTOM_PROFILES_DIR / rel_path).resolve()
+        if not str(out_path).startswith(str(category_dir)) or not out_path.is_file():
+            raise HTTPException(
+                status_code=403,
+                detail="Solo se pueden actualizar perfiles personalizados existentes.",
+            )
+    else:
+        safe_filename = (
+            "".join(c if c.isalnum() or c in " _-@." else "_" for c in req.name).strip()
+            + ".json"
+        )
+        out_path = (category_dir / safe_filename).resolve()
+
+    # 2. Cargar datos base (del propio archivo si es update, o de base_profile si es create)
     try:
-        base_data = resolve_any_profile(req.base_profile)
+        if req.mode == "update" and out_path.is_file():
+            base_data = json.loads(out_path.read_text(encoding="utf-8"))
+        else:
+            base_data = resolve_any_profile(req.base_profile)
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
     base_data.update(req.overrides)
     base_data["name"] = req.name
 
-    safe_filename = "".join(c if c.isalnum() or c in " _-@." else "_" for c in req.name).strip() + ".json"
-    out_path = CUSTOM_PROFILES_DIR / req.category / safe_filename
-    out_path.write_text(json.dumps(base_data, indent=2), encoding="utf-8")
+    # Guardar vínculo con filamento si viene en el payload
+    if req.associated_filament_id:
+        base_data["associated_filament_id"] = req.associated_filament_id
+    if req.associated_filament_name:
+        base_data["associated_filament_name"] = req.associated_filament_name
 
-    # Refrescar caché para que el nuevo perfil aparezca inmediatamente
+    out_path.write_text(json.dumps(base_data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    # Refrescar caché para que el perfil actualizado/nuevo aparezca inmediatamente
     build_profiles_cache(force=True)
 
+    rel_id = f"custom/{req.category}/{out_path.name}"
     return {
         "status": "saved",
-        "id": f"custom/{req.category}/{safe_filename}",
+        "id": rel_id,
         "name": req.name,
+        "is_custom": True,
+        "associated_filament_id": base_data.get("associated_filament_id"),
+        "associated_filament_name": base_data.get("associated_filament_name"),
     }
+
+
+@app.delete("/profiles")
+def delete_custom_profile(category: str, profile_id: str):
+    if category not in ("filament", "process"):
+        raise HTTPException(status_code=400, detail="Categoría inválida")
+
+    category_dir = (CUSTOM_PROFILES_DIR / category).resolve()
+    rel_path = profile_id.removeprefix("custom/")
+    target_path = (CUSTOM_PROFILES_DIR / rel_path).resolve()
+
+    if not str(target_path).startswith(str(category_dir)) or not target_path.is_file():
+        raise HTTPException(
+            status_code=403,
+            detail="Solo se pueden eliminar perfiles personalizados guardados.",
+        )
+
+    target_path.unlink()
+    build_profiles_cache(force=True)
+
+    return {"status": "deleted", "id": profile_id}
 
 
 @app.post("/slice")
@@ -281,21 +418,31 @@ def slice_model(req: SliceRequest):
         raise HTTPException(status_code=404, detail=str(e))
 
     filament_keys = {
-        "nozzle_temperature", "nozzle_temperature_initial_layer",
-        "hot_plate_temp", "hot_plate_temp_initial_layer", "filament_flow_ratio"
+        "nozzle_temperature", "nozzle_temperature_initial_layer", "hot_plate_temp", 
+        "hot_plate_temp_initial_layer", "infill_multilines", "filament_flow_ratio",
+        "sparse_infill_density", "infill_wall_overlap", "top_bottom_infill_wall_overlap"
     }
     for k, v in req.overrides.items():
         if k in filament_keys:
-            filament_data[k] = [str(v)] if isinstance(filament_data.get(k), list) else v
+            filament_data[k] = [str(v)]
+            if k == "nozzle_temperature" and "nozzle_temperature_initial_layer" not in req.overrides:
+                filament_data["nozzle_temperature_initial_layer"] = [str(v)]
+            if k == "hot_plate_temp" and "hot_plate_temp_initial_layer" not in req.overrides:
+                filament_data["hot_plate_temp_initial_layer"] = [str(v)]
+        elif k == "infill_multilines":
+            multilines = max(1, min(10, int(float(v))))
+            process_data["infill_multilines"] = str(multilines)
+        elif k in ("sparse_infill_density", "infill_wall_overlap", "top_bottom_infill_wall_overlap"):
+            val_str = str(v).strip()
+            process_data[k] = val_str if val_str.endswith("%") else f"{val_str}%"
         else:
-            process_data[k] = v
+            process_data[k] = str(v)
 
-    if req.post_process_script:
-        existing = process_data.get("post_process", [])
-        if isinstance(existing, str):
-            existing = [existing] if existing else []
-        existing.append(req.post_process_script)
-        process_data["post_process"] = existing
+    # Limpiar metadatos propios de la interfaz antes de pasar el JSON a OrcaSlicer CLI
+    for meta_key in ("associated_filament_id", "associated_filament_name", "is_custom"):
+        process_data.pop(meta_key, None)
+        filament_data.pop(meta_key, None)
+
 
     # Metadatos obligatorios para que OrcaSlicer CLI valide los perfiles fusionados
     printer_data["type"] = "machine"
@@ -366,10 +513,53 @@ def slice_model(req: SliceRequest):
             detail=f"CLI code {result.returncode} | LOG: {log_content} | STDOUT: {result.stdout}",
         )
 
+    local_gcode = str(generated_gcodes[0])
 
-    # Mover el G-code resultante a la ruta final solicitada por PrintStash
+    if req.post_process_script:
+        parts = shlex.split(req.post_process_script)
+        script_name = Path(parts[0]).name
+        script_args = parts[1:]
+        script_path = SCRIPTS_DIR / script_name
+        if not script_path.exists():
+            raise HTTPException(status_code=404, detail=f"Script no encontrado: {script_name}")
+
+        before_files = set(job_out_dir.glob("*.gcode"))
+        before_mtime = os.path.getmtime(local_gcode)
+
+        runner = "python3" if script_path.suffix == ".py" else "bash"
+        env = os.environ.copy()
+        env["SLIC3R_PP_OUTPUT_NAME"] = local_gcode
+
+        post_res = subprocess.run(
+            [runner, str(script_path), *script_args, local_gcode],
+            capture_output=True,
+            text=True,
+            cwd=str(job_out_dir),
+            env=env,
+            timeout=120,
+        )
+        if post_res.returncode != 0:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Error en post-proceso {script_name}: {post_res.stderr or post_res.stdout}",
+            )
+
+        # Detectar si el script creó un nuevo .gcode (ej. con -outputFilePostfix) o modificó local_gcode in-place
+        after_files = set(job_out_dir.glob("*.gcode"))
+        new_files = [f for f in (after_files - before_files) if f.stat().st_size > 0]
+        if new_files:
+            local_gcode = str(max(new_files, key=lambda f: f.stat().st_mtime))
+        elif not os.path.exists(local_gcode) or os.path.getsize(local_gcode) == 0:
+            raise HTTPException(
+                status_code=500,
+                detail=f"El script {script_name} dejó el G-code vacío. Salida: {post_res.stdout}",
+            )
+
+    # Mover el G-code resultante (ya post-procesado) a la ruta final solicitada por PrintStash
     os.makedirs(os.path.dirname(req.output_gcode_path), exist_ok=True)
-    shutil.move(str(generated_gcodes[0]), req.output_gcode_path)
+    shutil.move(local_gcode, req.output_gcode_path)
+    os.chmod(req.output_gcode_path, 0o644)
+
 
     # Si OrcaSlicer generó estadísticas JSON (tiempo de impresión, gramos de filamento), leerlas
     stats = {}

@@ -51,6 +51,9 @@ export const GcodeViewer: React.FC<GcodeViewerProps> = ({ gcodeUrl }) => {
       setLoading(true);
       try {
         const res = await fetch(gcodeUrl);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} al descargar G-code`);
+        }
         const text = await res.text();
         if (cancelled) return;
 
@@ -61,6 +64,7 @@ export const GcodeViewer: React.FC<GcodeViewerProps> = ({ gcodeUrl }) => {
         let currentType = "Default";
         let estTime = "";
         let estFilament = "";
+        const hasLayerChangeComments = text.includes(";LAYER_CHANGE") || text.includes("; layer ");
 
         for (const line of rawLines) {
           const trimmed = line.trim();
@@ -91,27 +95,36 @@ export const GcodeViewer: React.FC<GcodeViewerProps> = ({ gcodeUrl }) => {
             continue;
           }
           if (code.startsWith("G92")) {
-            const eMatch = code.match(/E([-0-9.]+)/);
-            if (eMatch) curE = parseFloat(eMatch[1]);
+            const eMatch = code.match(/E([+-]?(?:\d+\.?\d*|\.\d+))/i);
+            if (eMatch) {
+              const val = parseFloat(eMatch[1]);
+              if (Number.isFinite(val)) curE = val;
+            }
             continue;
           }
 
           if (code.startsWith("G0 ") || code.startsWith("G1 ")) {
-            const xMatch = code.match(/X([-0-9.]+)/);
-            const yMatch = code.match(/Y([-0-9.]+)/);
-            const zMatch = code.match(/Z([-0-9.]+)/);
-            const eMatch = code.match(/E([-0-9.]+)/);
+            const xMatch = code.match(/X([+-]?(?:\d+\.?\d*|\.\d+))/i);
+            const yMatch = code.match(/Y([+-]?(?:\d+\.?\d*|\.\d+))/i);
+            const zMatch = code.match(/Z([+-]?(?:\d+\.?\d*|\.\d+))/i);
+            const eMatch = code.match(/E([+-]?(?:\d+\.?\d*|\.\d+))/i);
 
-            const nextX = xMatch ? parseFloat(xMatch[1]) : curX;
-            const nextY = yMatch ? parseFloat(yMatch[1]) : curY;
-            const nextZ = zMatch ? parseFloat(zMatch[1]) : curZ;
-            const nextE = eMatch ? parseFloat(eMatch[1]) : (isRelativeE ? 0 : curE);
+            const parsedX = xMatch ? parseFloat(xMatch[1]) : curX;
+            const parsedY = yMatch ? parseFloat(yMatch[1]) : curY;
+            const parsedZ = zMatch ? parseFloat(zMatch[1]) : curZ;
+            const parsedE = eMatch ? parseFloat(eMatch[1]) : (isRelativeE ? 0 : curE);
+
+            const nextX = Number.isFinite(parsedX) ? parsedX : curX;
+            const nextY = Number.isFinite(parsedY) ? parsedY : curY;
+            const nextZ = Number.isFinite(parsedZ) ? parsedZ : curZ;
+            const nextE = Number.isFinite(parsedE) ? parsedE : (isRelativeE ? 0 : curE);
 
             const deltaE = isRelativeE ? nextE : nextE - curE;
             const isExtruding = deltaE > 0.00001;
 
-            // Si sube Z sin extruir o cambia de capa por altura
-            if (nextZ > curZ + 0.01 && parsedLayers[parsedLayers.length - 1].length > 0) {
+            // Solo dividir capa por salto de Z si el G-code NO tiene etiquetas ;LAYER_CHANGE
+            // (StepWeave/BrickLayers varía Z dentro de la misma capa)
+            if (!hasLayerChangeComments && nextZ > curZ + 0.05 && parsedLayers[parsedLayers.length - 1].length > 0) {
               parsedLayers.push([]);
             }
 
@@ -152,6 +165,7 @@ export const GcodeViewer: React.FC<GcodeViewerProps> = ({ gcodeUrl }) => {
     };
   }, [gcodeUrl]);
 
+
   // 2. Inicializar escena WebGL (Three.js + OrbitControls)
   useEffect(() => {
     const container = mountRef.current;
@@ -169,6 +183,11 @@ export const GcodeViewer: React.FC<GcodeViewerProps> = ({ gcodeUrl }) => {
     renderer.setPixelRatio(window.devicePixelRatio);
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
+
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
+
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -191,11 +210,25 @@ export const GcodeViewer: React.FC<GcodeViewerProps> = ({ gcodeUrl }) => {
     };
     animate();
 
+    const updateSize = () => {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+    };
+
+    updateSize();
+    const resizeObserver = new ResizeObserver(() => updateSize());
+    resizeObserver.observe(container);
+
     const handleResize = () => {
       if (!container) return;
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setSize(container.clientWidth, container.clientHeight, false);
     };
     window.addEventListener("resize", handleResize);
 
@@ -203,6 +236,7 @@ export const GcodeViewer: React.FC<GcodeViewerProps> = ({ gcodeUrl }) => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
       renderer.dispose();
+      resizeObserver.disconnect();
     };
   }, []);
 
@@ -263,7 +297,7 @@ export const GcodeViewer: React.FC<GcodeViewerProps> = ({ gcodeUrl }) => {
             Renderizando capas...
           </div>
         )}
-        <div ref={mountRef} className="w-full h-full" />
+        <div ref={mountRef} className="relative flex-1 w-full h-[55vh] min-h-[420px]" />
       </div>
 
       {/* Control inferior de capas */}

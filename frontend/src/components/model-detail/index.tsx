@@ -191,6 +191,15 @@ function getBedSize(printerModel: string | null | undefined): BedSize | null {
 
 export function ModelDetail({ model: initialModel }: { model: ModelRead }) {
   const resource = useModelDetail(initialModel.id, initialModel);
+  
+  useEffect(() => {
+    const handleGcodeAttached = () => {
+      void resource.refetch();
+    };
+    window.addEventListener("printstash:gcode-attached", handleGcodeAttached);
+    return () => window.removeEventListener("printstash:gcode-attached", handleGcodeAttached);
+  }, [resource.refetch]);
+
   const denied =
     resource.error instanceof ApiError && [401, 403, 404].includes(resource.error.status);
   if (!resource.data || denied) return null;

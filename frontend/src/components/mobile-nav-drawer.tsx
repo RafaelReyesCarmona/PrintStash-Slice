@@ -63,7 +63,7 @@ export function MobileNavDrawer({ open, onClose }: MobileNavDrawerProps) {
             <BrandMark className="h-7 w-7" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-primary leading-tight">PrintStash</h2>
+            <h2 className="text-lg font-bold text-primary leading-tight">PrintStash Slice</h2>
             <p className="text-3xs text-on-surface-variant font-mono">
               {uiText("Your prints, organized")}
             </p>

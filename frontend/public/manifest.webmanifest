@@ -1,6 +1,6 @@
 {
-  "name": "PrintStash",
-  "short_name": "PrintStash",
+  "name": "PrintStash Slice",
+  "short_name": "PrintStash Slice",
   "description": "A self-hosted 3D printing workspace, from model library to printer",
   "id": "/",
   "start_url": "/",

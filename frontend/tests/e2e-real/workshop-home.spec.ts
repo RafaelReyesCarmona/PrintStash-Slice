@@ -384,7 +384,7 @@ test.describe("Workshop Home", () => {
         await expect(startupPicker(page)).toHaveValue("/");
         const brand = page
           .getByRole("navigation", { name: "Navigation", exact: true })
-          .getByRole("link", { name: "PrintStash", exact: true });
+          .getByRole("link", { name: "PrintStash Slice", exact: true });
         await expect(brand).toBeVisible();
         await expect(brand).not.toHaveAttribute("href", new RegExp(collection.path));
         await expect(page.locator(`a[href*="${collection.path}"]`)).toHaveCount(0);

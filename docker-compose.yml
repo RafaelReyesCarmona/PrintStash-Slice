@@ -19,7 +19,12 @@ services:
       VAULT_ANALYTICS_URL: ${VAULT_ANALYTICS_URL-duckdb:///analytics/prints.duckdb}
       VAULT_ANALYTICS_TELEMETRY_ENABLED: ${VAULT_ANALYTICS_TELEMETRY_ENABLED:-true}
       VAULT_ANALYTICS_TELEMETRY_RETENTION: ${VAULT_ANALYTICS_TELEMETRY_RETENTION:-${VAULT_ANALYTICS_TELEMETRY_RETENTION_DAYS:-90}d}
-
+      # Aumenta el límite de subida/carga por archivo (en MB, por defecto 200)
+      VAULT_MAX_UPLOAD_MB: "4096"
+      VAULT_MESH_MAX_LOAD_MB: "4096"
+      # Aumenta el límite total al descomprimir archivos TAR/ZIP (en MB)
+      VAULT_MAX_ARCHIVE_UNCOMPRESSED_MB: "10240"
+      
     volumes:
       - printstash:/data
     depends_on:

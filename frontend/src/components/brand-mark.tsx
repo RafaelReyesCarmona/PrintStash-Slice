@@ -1,10 +1,4 @@
-import { brandMarkFold, brandMarkOutline, brandMarkViewBox } from "@/components/brand-geometry";
-
+/** PrintStash Slice emblem: the "P" with the OrcaSlicer orca, nozzle and woven layers. */
 export function BrandMark({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox={`0 0 ${brandMarkViewBox} ${brandMarkViewBox}`} aria-hidden>
-      <path d={brandMarkOutline} className="fill-brand" />
-      <path d={brandMarkFold} className="fill-brand-fold" />
-    </svg>
-  );
+  return <img src="/brand-mark.png" alt="" aria-hidden className={`${className} rounded-md`} />;
 }

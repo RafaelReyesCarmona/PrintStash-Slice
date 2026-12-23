@@ -200,7 +200,7 @@ export function SidebarNav({ canBrowsePrinters = false }: { canBrowsePrinters?: 
       >
         <Link
           href={homeHref}
-          aria-label="PrintStash"
+          aria-label="PrintStash Slice"
           className="mb-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <BrandMark className="size-7.5" />

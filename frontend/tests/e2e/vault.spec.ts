@@ -453,7 +453,7 @@ test.describe("vault route", () => {
     await page.goto("/settings");
     await page
       .getByRole("navigation", { name: "Navigation", exact: true })
-      .getByRole("link", { name: "PrintStash", exact: true })
+      .getByRole("link", { name: "PrintStash Slice", exact: true })
       .click();
     await expect(
       page.getByRole("heading", { name: "Library", level: 1, exact: true }),

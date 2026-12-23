@@ -785,6 +785,19 @@
     block-size: auto;
     max-inline-size: 54rem;
   }
+
+  /* The logo artwork carries its own navy ground in both themes. */
+  .auth-split-logo,
+  :root.dark .auth-split-logo {
+    background: #11192c;
+  }
+
+  .auth-split-art > svg.auth-logo-art {
+    inline-size: auto;
+    block-size: min(100%, calc(100dvh - 8rem));
+    aspect-ratio: 1;
+    max-inline-size: 100%;
+  }
 }
 
 /* The action blue is too dark to read as text on dark surfaces (3.2:1); links

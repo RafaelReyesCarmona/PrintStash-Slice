@@ -94,7 +94,7 @@ describe("Workshop Home", () => {
           }),
         },
       );
-      const logo = await screen.findByRole("link", { name: "PrintStash" });
+      const logo = await screen.findByRole("link", { name: "PrintStash Slice" });
       await waitFor(() => expect(logo).toHaveAttribute("href", "/?c=current&cid=23&v=docs"));
       expect(
         within(screen.getByRole("navigation", { name: "Breadcrumbs" })).getByRole("link", {
@@ -125,7 +125,7 @@ describe("Workshop Home", () => {
           routes: routes({ "GET /api/v1/collections/lookup?id=23": json({}, 403) }),
         },
       );
-      const logo = await screen.findByRole("link", { name: "PrintStash" });
+      const logo = await screen.findByRole("link", { name: "PrintStash Slice" });
       await waitFor(() =>
         expect(
           requests().filter(({ url }) => url.startsWith("/api/v1/collections/lookup")),

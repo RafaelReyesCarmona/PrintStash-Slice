@@ -1,10 +1,12 @@
 /* global self, caches */
-const CACHE = "printstash-shell-v9";
+const CACHE = "printstash-shell-v10";
 const BOOTSTRAP = ["/theme-bootstrap.js", "/locale-shell.js"];
 const PUBLIC_FILES = [
   "/logo.svg",
   "/logo-dark.svg",
   "/logo.png",
+  "/brand-mark.png",
+  "/logo-square.jpg",
   "/images/printers/generic-fdm.png",
 ];
 // Every localized manifest emitted by localization-assets.ts uses this root path.
@@ -16,8 +18,8 @@ const SHELL = [
   "/manifest.webmanifest",
   "/icon-light.svg",
   "/icon-dark.svg",
-  "/icon-light.svg?v=6",
-  "/icon-dark.svg?v=6",
+  "/icon-light.svg?v=7",
+  "/icon-dark.svg?v=7",
   "/icon-maskable.svg",
 ];
 

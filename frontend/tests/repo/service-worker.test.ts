@@ -173,7 +173,7 @@ describe("bootstrap service worker", () => {
       },
     }).invoke("fetch");
     expect(await (await response!).text()).toBe("offline bootstrap");
-    expect(open).toHaveBeenCalledWith("printstash-shell-v9");
+    expect(open).toHaveBeenCalledWith("printstash-shell-v10");
     await done();
   });
   it("reuses HTTP-cached immutable assets during reload", async () => {
@@ -228,7 +228,7 @@ describe("bootstrap service worker", () => {
   it("updates the shell without deleting unrelated caches", async () => {
     const runtime = worker({ open: async () => cache(), network: async () => new Response() });
     await runtime.invoke("activate").done();
-    expect(runtime.deletions).toEqual(["printstash-shell-v8"]);
+    expect(runtime.deletions).toEqual(["printstash-shell-v8", "printstash-shell-v9"]);
   });
   it("precaches the active brand icons on installation", async () => {
     const stored = cache();
@@ -236,7 +236,7 @@ describe("bootstrap service worker", () => {
       .invoke("install")
       .done();
     expect(stored.addAll).toHaveBeenCalledWith(
-      expect.arrayContaining(["/icon-light.svg?v=6", "/icon-dark.svg?v=6", "/icon-maskable.svg"]),
+      expect.arrayContaining(["/icon-light.svg?v=7", "/icon-dark.svg?v=7", "/icon-maskable.svg"]),
     );
   });
 });

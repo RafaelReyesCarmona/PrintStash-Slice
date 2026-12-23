@@ -406,7 +406,7 @@ test.describe("Library snapshots", () => {
       // The header's Library link pushes a new visit; detail Back would reuse the old visit.
       await page
         .getByRole("navigation", { name: "Navigation", exact: true })
-        .getByRole("link", { name: "PrintStash", exact: true })
+        .getByRole("link", { name: "PrintStash Slice", exact: true })
         .click();
       await expect(page).toHaveURL(href);
       await expect(page.getByRole("heading", { name: "Snapshot A", exact: true })).toBeVisible();

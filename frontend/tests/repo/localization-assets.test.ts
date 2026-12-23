@@ -10,7 +10,7 @@ describe("localization assets", () => {
     const assets = createLocalizationAssets();
     const manifest = JSON.parse(assets.get(`/manifest.${locale}.webmanifest`) ?? "null");
     expect(manifest).toMatchObject({
-      name: "PrintStash",
+      name: "PrintStash Slice",
       lang: locale,
       dir: localeDefinitions[locale].direction,
       description: localeDefinitions[locale].messages["shell.description"],

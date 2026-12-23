@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AuthPrintArt } from "@/components/auth-print-art";
+import { AuthLogoArt } from "@/components/auth-logo-art";
 import { BrandMark } from "@/components/brand-mark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleToggle } from "@/components/locale-toggle";
@@ -33,8 +33,10 @@ export function AuthFrame({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between gap-2 px-6 sm:h-16">
           <div className="flex min-w-0 items-center gap-2.5 text-foreground">
-            <BrandMark className="size-6 shrink-0" />
-            <span className="text-base font-semibold tracking-tight">PrintStash</span>
+            <BrandMark className="size-7 shrink-0" />
+            <span className="text-base font-semibold tracking-tight">
+              PrintStash <span className="text-[#2cc4ae]">Slice</span>
+            </span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <LocaleToggle />
@@ -59,8 +61,8 @@ export function AuthFrame({
           </Card>
         </main>
       </div>
-      <div className="auth-split-art dark hidden" aria-hidden="true">
-        <AuthPrintArt animated={!setup} />
+      <div className="auth-split-art auth-split-logo dark hidden" aria-hidden="true">
+        <AuthLogoArt animated={!setup} />
       </div>
     </div>
   );

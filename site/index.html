@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrintStash Slice — Lamina con OrcaSlicer desde tu biblioteca</title>
+<meta name="description" content="Fork de PrintStash con laminado directo en el navegador con el motor de OrcaSlicer y post-proceso StepWeave + BrickLayers. Autoalojado con Docker.">
+<meta name="theme-color" content="#0b0f16">
+<link rel="icon" href="assets/favicon.png">
+<meta property="og:title" content="PrintStash Slice">
+<meta property="og:description" content="Lamina con el motor de OrcaSlicer, aplica StepWeave y BrickLayers y guarda el G-code como revisión de tu modelo.">
+<meta property="og:image" content="assets/logo-square-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#"><img src="assets/favicon.png" alt="" width="34" height="34"> PrintStash Slice</a>
+  <nav class="main" aria-label="Principal">
+    <a href="#laminar">Laminar</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a>
+    <a href="#instalar">Instalar</a><a href="#faq">Preguntas</a><a href="#creditos">Créditos</a>
+  </nav>
+  <a class="btn primary" href="#instalar">Instalar</a>
+</div></header>
+
+<main id="contenido">
+<section class="hero"><div class="wrap">
+  <picture>
+    <source srcset="assets/logo-wide-dark.jpg" media="(prefers-color-scheme: dark)">
+    <img src="assets/logo-wide-light.jpg" alt="PrintStash Slice: motor Orca, StepWeave y BrickLayers" width="1493" height="640">
+  </picture>
+  <h1>De la biblioteca de modelos al <em>G-code</em>, sin salir del navegador.</h1>
+  <p class="lead">PrintStash Slice es un fork de PrintStash que lamina con el motor de OrcaSlicer en tu propio servidor, aplica <strong>StepWeave</strong> y <strong>BrickLayers</strong> y guarda el resultado como una revisión más de tu modelo.</p>
+  <div class="cta">
+    <a class="btn primary" href="#instalar">Instalar con Docker</a>
+    <a class="btn" href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">Documentación</a>
+    <a class="btn" href="https://github.com/RafaelReyesCarmona/PrintStash-Slice">GitHub</a>
+  </div>
+  <p class="fine">Gratis para autoalojar · Elastic License 2.0 · Fork de <a href="https://github.com/xiao-villamor/PrintStash">PrintStash</a> · Solo AMD64</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <span class="pill">Flujo de trabajo</span>
+  <h2>Del modelo a la revisión en seis pasos.</h2>
+  <p class="sub">Todo lo que ya hace PrintStash (biblioteca, revisiones, costes, impresoras) más el tramo que faltaba: laminar.</p>
+  <ol class="steps">
+    <li><h3>Importa</h3><p>Sube un STL, 3MF u OBJ o indexa tus carpetas y NAS.</p></li>
+    <li><h3>Abre OrcaSlicer Web</h3><p>Desde «Abrir en el laminador» en el detalle del modelo.</p></li>
+    <li><h3>Elige perfiles</h3><p>Impresora, filamento y calidad compatibles entre sí.</p></li>
+    <li><h3>Ajusta</h3><p>Paredes, relleno, velocidad, temperatura, soportes y StepWeave.</p></li>
+    <li><h3>Revisa por capas</h3><p>Vista previa del G-code con tiempo y filamento estimados.</p></li>
+    <li><h3>Adjunta</h3><p>El G-code pasa a ser una revisión de la ficha del modelo.</p></li>
+  </ol>
+</div></section>
+
+<section id="laminar"><div class="wrap split">
+  <div class="copy">
+    <span class="pill">Novedad</span>
+    <h2>Lamina con el motor de OrcaSlicer.</h2>
+    <p class="sub" style="margin-bottom:0">El motor se ejecuta en un contenedor aparte de tu servidor. No necesitas abrir ningún laminador ni mover archivos a mano.</p>
+    <ul class="ticks">
+      <li>Perfiles de impresora, filamento y proceso de la base de SimplyPrint, filtrados por compatibilidad.</li>
+      <li>Ajuste fino por pestañas sin tocar el perfil original, y perfiles propios guardables (★).</li>
+      <li>Vista previa por capas: paredes, relleno, superficies superiores, soportes y desplazamientos.</li>
+      <li><strong>Volver a laminar</strong> o <strong>Adjuntar a ficha del modelo</strong> en un clic.</li>
+    </ul>
+  </div>
+  <figure class="shot"><img src="assets/orcaslicer-web.png" alt="Panel OrcaSlicer Web con ajustes de velocidad y vista previa del G-code de un Benchy" width="1828" height="796" loading="lazy"><figcaption>OrcaSlicer Web — Laminado y ajuste fino, con vista previa del G-code.</figcaption></figure>
+</div></section>
+
+<section class="alt" id="stepweave"><div class="wrap split rev">
+  <figure class="shot"><img src="assets/stepweave-bricklayers.png" alt="Opciones de StepWeave on BrickLayers: capa de inicio, multiplicador de extrusión y protección de puentes" width="936" height="792" loading="lazy"><figcaption>Pestaña StepWeave: configuración guardada en el servidor.</figcaption></figure>
+  <div class="copy">
+    <span class="pill">Post-proceso</span>
+    <h2>StepWeave + BrickLayers, integrados.</h2>
+    <p class="sub" style="margin-bottom:12px">El script se aplica al G-code recién laminado, antes de la vista previa.</p>
+    <ul class="ticks">
+      <li><strong>BrickLayers</strong> (idea de GeekDetour) escalona la altura Z de los perímetros como un muro de ladrillos para evitar planos de rotura.</li>
+      <li><strong>StepWeave</strong> alterna Z en el relleno sólido para formar una micro-malla entre capas; la mejora de enclavamiento es una afirmación del autor del script.</li>
+      <li>Capa de inicio, multiplicador de extrusión, diámetro de boquilla, protección de puentes y capas o rangos excluidos.</li>
+    </ul>
+    <p class="fine"><a href="https://github.com/RafaelReyesCarmona/StepWeave-on-BrickLayers">Repositorio de StepWeave on BrickLayers →</a></p>
+  </div>
+</div></section>
+
+<section id="externo"><div class="wrap">
+  <span class="pill">Personalización</span>
+  <h2>Usa tu laminador, o personaliza el motor.</h2>
+  <p class="sub">El laminado integrado es opcional. Hay tres niveles de configuración.</p>
+  <div class="split" style="margin-bottom:36px">
+    <figure class="shot"><img src="assets/slicer-menu.png" alt="Menú Abrir en el laminador con OrcaSlicer preferido, OrcaSlicer Web y descarga del archivo original" width="1855" height="835" loading="lazy"><figcaption>Menú «Abrir en el laminador»: preferido, OrcaSlicer Web y detección.</figcaption></figure>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><h3>1 · Laminador de escritorio</h3><p>OrcaSlicer, Bambu Studio o PrusaSlicer por protocolo de URL. Elige un preferido, vuelve a detectar y, en Windows, indica la ruta del <code>.exe</code> y descarga el <code>.reg</code> de registro.</p></div>
+      <div class="card"><h3>2 · Otro motor de laminado</h3><p>La variable <code>ORCA_WORKER_URL</code> apunta a la instancia del worker que quieras. Debe compartir el volumen <code>/data</code> con PrintStash.</p></div>
+      <div class="card"><h3>3 · Tus scripts y perfiles</h3><p>Scripts <code>.py</code>, <code>.sh</code> o <code>.pl</code> en <code>ORCA_SCRIPTS_DIR</code> y perfiles propios de filamento y proceso en <code>/data/custom_profiles</code>.</p></div>
+    </div>
+  </div>
+  <pre><code>orca-worker:
+  environment:
+    ORCA_SCRIPTS_DIR: /scripts
+  volumes:
+    - printstash:/data
+    - ./mis-scripts:/scripts:ro</code></pre>
+  <div class="callout"><strong>Seguridad.</strong> Los scripts se ejecutan con los permisos del contenedor del worker: añade solo los que hayas revisado.</div>
+</div></section>
+
+<section class="alt" id="instalar"><div class="wrap">
+  <span class="pill">Producción</span>
+  <h2>Se ejecuta en tu propio hardware.</h2>
+  <p class="sub">La forma recomendada es la imagen Docker generada con el <code>docker-compose.yml</code> del repositorio. Necesitas Docker con el plugin Compose en un equipo x86-64.</p>
+<pre><code>mkdir -p printstash-slice &amp;&amp; cd printstash-slice &amp;&amp;
+curl -fsSL "https://raw.githubusercontent.com/RafaelReyesCarmona/PrintStash-Slice/main/docker-compose.yml" -o docker-compose.yml &amp;&amp;
+docker compose up -d</code></pre>
+  <p>Abre <code>http://localhost:3000</code> y crea la cuenta de administrador.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Servicio</th><th>Imagen</th><th>Función</th></tr></thead>
+    <tbody>
+      <tr><td><code>printstash</code></td><td><code>ghcr.io/rafaelreyescarmona/printstash-orca:latest</code></td><td>Aplicación (API + interfaz), puerto 3000</td></tr>
+      <tr><td><code>orca-worker</code></td><td><code>ghcr.io/rafaelreyescarmona/orca-worker:latest</code></td><td>Motor de OrcaSlicer, perfiles y post-proceso, puerto 8001</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><strong>Antes de exponerlo.</strong> La primera cuenta registrada es la administradora. Además, el worker no tiene autenticación: elimina su <code>ports:</code> o limítalo a <code>127.0.0.1:8001:8001</code>, porque PrintStash lo alcanza por la red interna de Docker. <code>latest</code> sigue a <code>main</code>; para una instalación estable fija el <em>digest</em> de la imagen.</div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Qué diferencia hay con PrintStash?</summary><p>Todo lo del proyecto original se mantiene. Este fork añade OrcaSlicer Web, StepWeave + BrickLayers, perfiles propios y la configuración de laminadores externos.</p></details>
+  <details><summary>¿Funciona en Raspberry Pi o en ARM?</summary><p>No por ahora: el motor de OrcaSlicer y el módulo de StepWeave están compilados para x86-64.</p></details>
+  <details><summary>¿Es seguro imprimir el G-code generado?</summary><p>PrintStash no verifica que el G-code sea seguro para tu impresora. Revísalo en la vista previa y prueba antes de imprimir.</p></details>
+  <details><summary>¿Puedo seguir usando mi laminador de escritorio?</summary><p>Sí. «Abrir en el laminador» admite OrcaSlicer, Bambu Studio y PrusaSlicer, y el hook nativo de OrcaSlicer sigue disponible.</p></details>
+  <details><summary>¿Qué licencia tiene?</summary><p>Elastic License 2.0, igual que el original: puedes usarlo, modificarlo y autoalojarlo, pero no ofrecerlo a terceros como servicio gestionado.</p></details>
+  <details><summary>¿Dónde está el resto de la documentación?</summary><p>En el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a> y, para biblioteca, impresoras y costes, en <a href="https://www.printstash.org/es/docs/">printstash.org</a>.</p></details>
+</div></section>
+
+<section class="alt" id="creditos"><div class="wrap">
+  <h2>Créditos</h2>
+  <p class="sub">Este proyecto no existiría sin el trabajo de otros.</p>
+  <ul class="credits">
+    <li><a href="https://github.com/xiao-villamor/PrintStash">PrintStash</a>, de xiao-villamor: la base de este fork.</li>
+    <li><a href="https://github.com/OrcaSlicer/OrcaSlicer">OrcaSlicer</a> (AGPL-3.0): motor de laminado, ejecutado como programa independiente.</li>
+    <li><a href="https://github.com/RafaelReyesCarmona/OrcaSlicer_Post-processing_view">OrcaSlicer Post-processing view</a>: vista previa del post-proceso.</li>
+    <li><a href="https://github.com/RafaelReyesCarmona/StepWeave-on-BrickLayers">StepWeave on BrickLayers</a>, fork de <a href="https://github.com/GeekDetour/BrickLayers">BrickLayers</a> de GeekDetour.</li>
+    <li><a href="https://github.com/SimplyPrint/slicer-profiles-db">SimplyPrint slicer-profiles-db</a>: base de perfiles. Proyecto no afiliado a SimplyPrint.</li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap fgrid">
+  <div><strong style="color:var(--text)">PrintStash Slice</strong><br>Fork independiente de PrintStash con laminado OrcaSlicer. No afiliado al proyecto original.</div>
+  <div><h4>Producto</h4><a href="#laminar">Laminar</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a></div>
+  <div><h4>Instalación</h4><a href="#instalar">Docker</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a></div>
+  <div><h4>Proyecto</h4><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice">GitHub</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/issues">Incidencias</a><a href="https://www.printstash.org/es/">PrintStash original</a></div>
+</div></footer>
+</body>
+</html>

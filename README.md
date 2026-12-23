@@ -1,150 +1,244 @@
 <div align="center">
 
-<a href="screenshots/printstash-logo-dark.gif#gh-dark-mode-only"><img src="screenshots/printstash-logo-dark.gif" alt="PrintStash logo" height="160" /></a><a href="screenshots/printstash-logo-light.gif#gh-light-mode-only"><img src="screenshots/printstash-logo-light.gif" alt="PrintStash logo" height="160" /></a>
+<img src="screenshots/printstash-slice-logo-wide.jpg#gh-light-mode-only" alt="PrintStash Slice" width="620" />
+<img src="screenshots/printstash-slice-logo-wide-dark.jpg#gh-dark-mode-only" alt="PrintStash Slice" width="620" />
 
-### From model library to printer
+### De la biblioteca de modelos al G-code, sin salir del navegador
 
-A self-hosted 3D printing workspace. Keep models from local folders, NAS, and S3 in one library, preview meshes and G-code, plan costs and filament, and send tested revisions to your printers. This fork integrate `Orcaslicer Web` to generate G-Codes, and integrate G-Code file into the model information.
+**PrintStash Slice** es un fork de [PrintStash](https://github.com/xiao-villamor/PrintStash) que añade
+**laminado directo con el motor de OrcaSlicer**, con las técnicas de post-proceso
+**StepWeave** y **BrickLayers**, y deja el G-code resultante como una revisión más de tu modelo.
 
-[![Release](https://img.shields.io/github/v/release/xiao-villamor/PrintStash?style=flat&label=Release&labelColor=252c36&color=414b5b)](https://github.com/xiao-villamor/PrintStash/releases/latest)
-[![Docker on GHCR](https://img.shields.io/badge/Docker-GHCR-414b5b?style=flat&labelColor=252c36&logo=docker&logoColor=white)](https://github.com/xiao-villamor/PrintStash/pkgs/container/printstash)
-[![License: Elastic-2.0](https://img.shields.io/badge/License-Elastic--2.0-414b5b?style=flat&labelColor=252c36)](./LICENSE)
-[![Core: stable](https://img.shields.io/badge/Core-Stable-225b48?style=flat&labelColor=252c36)](#project-status--roadmap)
-[![Integrations: beta](https://img.shields.io/badge/Integrations-Beta-714b27?style=flat&labelColor=252c36)](#printer-compatibility)
+[![Licencia: Elastic-2.0](https://img.shields.io/badge/Licencia-Elastic--2.0-414b5b?style=flat&labelColor=252c36)](./LICENSE)
+[![Docker en GHCR](https://img.shields.io/badge/Docker-GHCR-414b5b?style=flat&labelColor=252c36&logo=docker&logoColor=white)](https://github.com/RafaelReyesCarmona/PrintStash-Slice/pkgs/container/printstash-orca)
+[![Fork de PrintStash](https://img.shields.io/badge/fork%20de-xiao--villamor%2FPrintStash-1fa89a?style=flat&labelColor=252c36)](https://github.com/xiao-villamor/PrintStash)
 
-[**Quick Start**](#quick-start) · [**Documentation**](https://www.printstash.org/en/docs/) · [**Contributing**](#contributing)
+[**Inicio rápido**](#inicio-rápido-con-docker) · [**Laminar con OrcaSlicer Web**](#laminar-con-orcaslicer-web) · [**StepWeave y BrickLayers**](#stepweave-y-bricklayers) · [**Laminador externo**](#laminador-externo-y-personalización) · [**Web del proyecto**](https://rafaelreyescarmona.github.io/PrintStash-Slice/)
 
 </div>
 
-## Quick Start
+> [!NOTE]
+> **Este repositorio es un fork de [PrintStash](https://github.com/xiao-villamor/PrintStash)**, creado por
+> xiao-villamor y publicado bajo la Elastic License 2.0. Todo lo que no está descrito como novedad en este
+> documento (biblioteca, revisiones, costes, impresoras, copias de seguridad…) es del proyecto original y
+> se documenta en [printstash.org](https://www.printstash.org/es/). Este fork no está afiliado ni respaldado
+> por el proyecto original. Consulta [Licencia y créditos](#licencia-y-créditos).
 
-You need **Docker with the Compose plugin**, an AMD64 or ARM64 host, and space
-for your files. Start with **1 GB RAM**; 2 GB or more helps with large meshes.
-The default is one container, SQLite, and a persistent volume at `/data`.
+## Qué añade este fork
 
-> [!WARNING]
-> Use a trusted network and restrict access during setup: **the first registered
-> account becomes the administrator**. For remote access, configure [TLS and access controls](https://www.printstash.org/en/docs/getting-started/installation/#reverse-proxy-with-tls).
+| | PrintStash (original) | **PrintStash Slice** |
+| --- | --- | --- |
+| Biblioteca, revisiones de G-code, costes, impresoras, copias de seguridad | ✅ | ✅ (sin cambios) |
+| Laminar un modelo desde la propia aplicación | — | ✅ **OrcaSlicer Web** |
+| Ajuste fino del perfil (calidad, relleno, velocidad, temperatura, soportes) antes de laminar | — | ✅ |
+| Vista previa del G-code por capas, con tiempo y filamento estimados | ✅ (G-code ya existente) | ✅ también del recién laminado |
+| Post-proceso **StepWeave + BrickLayers** integrado | — | ✅ |
+| Perfiles de impresora, filamento y proceso (base de perfiles de SimplyPrint) y perfiles propios guardables | — | ✅ |
+| Adjuntar el G-code laminado al modelo como revisión | manual | ✅ en un clic |
+| Abrir el archivo en un laminador de escritorio y configurarlo | ✅ | ✅ con ruta de ejecutable personalizada |
+
+## Inicio rápido con Docker
+
+La mejor forma de ponerlo en producción es la imagen Docker generada con el
+[`docker-compose.yml`](./docker-compose.yml) de este repositorio. Necesitas **Docker con el plugin Compose**
+en un equipo **x86-64 (AMD64)** y espacio para tus archivos.
 
 ```bash
-mkdir -p printstash && cd printstash &&
-curl "https://github.com/RafaelReyesCarmona/PrintStash/raw/refs/heads/main/docker-compose.yml" -o docker-compose.yml &&
+mkdir -p printstash-slice && cd printstash-slice &&
+curl -fsSL "https://raw.githubusercontent.com/RafaelReyesCarmona/PrintStash-Slice/main/docker-compose.yml" -o docker-compose.yml &&
 docker compose up -d
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** (or your server's IP),
-create the administrator account, and upload a model. There are no default
-credentials. To index a folder or NAS, [mount it inside the container](https://www.printstash.org/en/docs/guides/shared-volumes/#mount-a-folder-into-docker)
-and add it under **Settings → Library sources**.
+Abre **<http://localhost:3000>** (o la IP de tu servidor) y crea la cuenta de administrador.
+No hay credenciales por defecto.
 
-The example pins the Compose file and container image to the same release.
-Check [GitHub Releases](https://github.com/xiao-villamor/PrintStash/releases/latest)
-for the latest published version. The `latest` image can include unreleased
-changes. See [installation options](https://www.printstash.org/en/docs/getting-started/installation/)
-for ports, PostgreSQL, remote storage, and SSO. Existing installations should
-read the [upgrade notes](#project-status--roadmap) first.
+> [!WARNING]
+> **La primera cuenta registrada es la administradora.** Hasta crearla, usa una red de confianza y restringe el
+> acceso. Para acceso remoto configura TLS en un proxy inverso.
 
-## Features
+El Compose levanta dos contenedores:
 
-- **Build your library.** Upload files and archives (ZIP, 7z, RAR, TAR),
-  review [browser captures](https://www.printstash.org/en/docs/guides/browser-capture/),
-  and [index existing files in place](docs/library-sources.md). Organize models
-  with collections, tags, favorites, and saved views. Optional
-  [AI search](https://www.printstash.org/en/docs/guides/ai-search/) supports local
-  models and compatible inference servers.
-- **Keep track of what works.** Preview meshes and G-code layers, compare slicer
-  settings, and mark known-good revisions for the next print.
-- **Plan and run prints.** Estimate per-piece material and machine costs, reuse
-  margin and tax templates, and queue copies across printer groups. Track print
-  outcomes and filament use. Printer actions vary by integration.
-- **Run it on your own infrastructure.** Manage access with user permissions,
-  API keys, and OIDC. Use verified backups, file audits, and trash recovery.
-  Keep separate backups of originals on Library sources.
-
-**PrintStash can slice models and generate G-code for your printer througt `OrcaSlicer Web`.**
-
-STL, 3MF, OBJ, GLB/glTF, PLY, Rhino 3DM, FBX, STEP/STP, DXF, G-code, and `.bgcode` are accepted; DXF has no preview,
-and BGCODE conversion has [limits](https://www.printstash.org/en/docs/reference/known-limitations/#files-and-previews).
-Print queues use plain-text G-code. Material or nozzle mismatches block
-automatic routing; unknown material state does not.
-
-## Printer Compatibility
-
-**Moonraker/Klipper is the primary integration.** All providers below support
-status, upload/start, and pause/resume/cancel. Uploads use plain-text G-code
-unless noted.
-
-| Integration | Status | Capabilities and limits |
+| Servicio | Imagen | Función |
 | --- | --- | --- |
-| **Moonraker / Klipper** | Stable | Remote files, matching print history, measured filament use |
-| **Elegoo Neptune 4 / Pro / Plus / Max** | Via Moonraker | Dedicated setup preset |
-| **Bambu LAN** | Beta | Syncs G-code and 3MF files under `/cache`. External-job file recovery depends on the cache; remote deletion is unavailable |
-| **PrusaLink** | Beta | Local FDM; remote files and validated `.bgcode` upload. No Prusa Connect |
-| **OctoPrint / OctoPi** | Beta | Remote files |
-| **Elegoo Centauri Carbon / Carbon 2** | Beta | No file listing or history import. Carbon 2 upload unconfirmed on hardware |
+| `printstash` | `ghcr.io/rafaelreyescarmona/printstash-orca:latest` | PrintStash (API + interfaz), puerto `3000` |
+| `orca-worker` | `ghcr.io/rafaelreyescarmona/orca-worker:latest` | Motor de OrcaSlicer, perfiles y post-proceso, puerto `8001` |
 
-Hardware validation is limited, especially for beta integrations; automated tests
-are not printer certification. Check the [printer guide](https://www.printstash.org/en/docs/guides/printers/)
-for setup, firmware limits, and unsupported actions.
+Ambos comparten el volumen `printstash` (`/data`). El primero se conecta al segundo con
+`ORCA_WORKER_URL=http://orca-worker:8001`.
 
-## Documentation
+Notas importantes:
 
-See the [repository guides](docs/README.md) for deployment and operator references.
+- **Solo AMD64.** El motor de OrcaSlicer y el módulo de StepWeave están compilados para `x86_64`.
+- **`latest` sigue a `main`:** las imágenes se reconstruyen en cada push a `main` y pueden incluir cambios sin
+  publicar. Para una instalación estable, fija una versión concreta de la imagen (por *digest*) en tu Compose.
+- **Cierra el puerto del worker.** El servicio `orca-worker` no tiene autenticación y publica el `8001` en el
+  anfitrión. PrintStash lo alcanza por la red interna de Docker, así que puedes eliminar el bloque `ports:` del
+  servicio `orca-worker` o limitarlo a `127.0.0.1:8001:8001`.
+- **Primera construcción local:** si construyes tú la imagen del worker, el `Dockerfile` descarga la AppImage de
+  OrcaSlicer desde [tu fork con vista del post-proceso](https://github.com/RafaelReyesCarmona/OrcaSlicer_Post-processing_view/releases)
+  y clona la base de perfiles de [SimplyPrint](https://github.com/SimplyPrint/slicer-profiles-db).
 
-| Topic | Guides on printstash.org |
-| --- | --- |
-| Installation | [Setup](https://www.printstash.org/en/docs/getting-started/installation/) · [First run](https://www.printstash.org/en/docs/getting-started/first-run/) · [Upgrading](https://www.printstash.org/en/docs/guides/upgrading/) |
-| Library | [Folders and NAS](https://www.printstash.org/en/docs/guides/shared-volumes/) · [Multipart models](https://www.printstash.org/en/docs/guides/multipart-models/) |
-| Printing | [Printers](https://www.printstash.org/en/docs/guides/printers/) · [OrcaSlicer](https://www.printstash.org/en/docs/guides/user-guide/#skip-the-manual-upload-the-orcaslicer-hook) |
-| Storage | [Provider support](https://www.printstash.org/en/docs/guides/storage-providers/) · [Backups](https://www.printstash.org/en/docs/guides/backup-and-restore/) · [Data safety](https://www.printstash.org/en/docs/guides/data-safety/) |
-| Access | [Users and permissions](https://www.printstash.org/en/docs/guides/users-and-access/) |
-| Development | [Developer guide](https://www.printstash.org/en/docs/contributing/development/) · [API](https://www.printstash.org/en/docs/reference/api/) |
+Para opciones avanzadas (PostgreSQL, almacenamiento remoto, SSO, puertos) consulta la
+[guía de instalación del proyecto original](https://www.printstash.org/es/docs/getting-started/installation/) y
+[`docker-compose.advanced.yml`](./docker-compose.advanced.yml).
 
-## Project Status & Roadmap
+## Laminar con OrcaSlicer Web
 
-**PrintStash 0.17.1 on `main`** adds German and Simplified Chinese to the
-interface, a more reliable browser extension, and fixes for older x86-64 CPUs
-and re-imports on network storage. It builds on 0.17.0, which redesigned
-Statistics and added read-only Library sources. See the
-[0.17.1 changelog](CHANGELOG.md#0171) and
-[GitHub Releases](https://github.com/xiao-villamor/PrintStash/releases) for
-published images.
+En el detalle de un modelo, el menú **Abrir en el laminador** incluye ahora **OrcaSlicer Web**. Abre un panel
+con el motor de OrcaSlicer ejecutándose en tu servidor:
 
-**Stable today:** the library, G-code revisions with known-good tagging, backups and restore,
-and the one-container Docker deploy on SQLite. **Beta:** the printer integrations marked Beta
-in [Printer Compatibility](#printer-compatibility), meaning Bambu LAN, PrusaLink, OctoPrint and
-the Elegoo Centauri Carbon models.
+![Menú «Abrir en el laminador» con la opción OrcaSlicer Web](screenshots/18-option-slicer.png)
 
-**Planning an upgrade to 0.17.1?** Verify a backup and upgrade all API and
-worker processes together. See the [0.17.1 upgrade instructions](UPGRADE.md#0171-notes);
-from 0.16.0 or earlier, also read the [0.17.0 notes](UPGRADE.md#0170-notes).
+1. **Elige la impresora** de tu lista de impresoras instaladas.
+2. **Elige filamento y proceso/calidad.** Solo se listan los compatibles con la impresora. Los perfiles que has
+   modificado aparecen marcados con ★.
+3. **Ajusta lo que necesites** en las pestañas *Calidad y paredes*, *Relleno*, *Velocidad*, *Temp. y flujo*,
+   *Soportes / Brim* y *StepWeave*, sin tocar los perfiles originales.
+4. Pulsa **Laminar**. El resultado aparece en una **vista previa de G-code por capas** (paredes exteriores e
+   interiores, relleno, superficies superiores y soportes), con el tiempo y el filamento estimados, y la opción de
+   mostrar los desplazamientos.
+5. **Volver a laminar** si quieres cambiar algo, o **Adjuntar a ficha del modelo** para guardar el G-code como
+   una nueva revisión del modelo (o descargarlo desde el desplegable).
 
-## Contributing
+![Panel OrcaSlicer Web — Laminado y Ajuste Fino](screenshots/19-orcaslicer_web.png)
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request. Code
-contributions require an issue a maintainer has accepted first.
-[Report bugs](https://github.com/xiao-villamor/PrintStash/issues),
-[discuss ideas](https://github.com/xiao-villamor/PrintStash/discussions), or help
-with translations, documentation, and printer testing.
+### Perfiles
 
-## Security
+- Los perfiles de impresora, filamento y proceso proceden de la base de datos pública de
+  [SimplyPrint](https://github.com/SimplyPrint/slicer-profiles-db), que se incluye en la imagen del worker.
+- Puedes **guardar perfiles propios** de filamento y de proceso a partir de cualquier perfil base y con tus
+  ajustes. Se guardan en `/data/custom_profiles` (dentro del volumen de PrintStash, así que sobreviven a las
+  actualizaciones del contenedor) y se pueden actualizar o eliminar desde el mismo panel.
+- La herencia de perfiles (`inherits`) se resuelve en el worker antes de llamar a OrcaSlicer.
 
-Report vulnerabilities through [SECURITY.md](./SECURITY.md).
+## StepWeave y BrickLayers
 
-## License
+El post-proceso de [**StepWeave on BrickLayers**](https://github.com/RafaelReyesCarmona/StepWeave-on-BrickLayers)
+está integrado en el worker y se aplica al G-code recién generado, antes de mostrarlo en la vista previa:
 
-PrintStash is source-available under the [Elastic License 2.0](./LICENSE)
-(ELv2). You may use, copy, modify, and self-host it, including inside your
-business. You may not provide PrintStash to third parties as a hosted or
-managed service, or remove or circumvent its license keys and notices.
+- **BrickLayers** (idea original de [GeekDetour](https://github.com/GeekDetour/BrickLayers)) desplaza la altura Z
+  de los perímetros en un patrón escalonado, como un muro de ladrillos, para evitar planos de rotura continuos
+  en las paredes.
+- **StepWeave** aplica un principio parecido al relleno sólido: alterna líneas a la altura Z base y a Z + un
+  pequeño desplazamiento, de modo que al rotar la capa siguiente se cruzan formando una micro-malla. Según el
+  autor del script, mejora el enclavamiento entre capas; es una afirmación del autor, no una medición de este
+  proyecto.
 
-Releases up to 0.16.0 remain available under the GNU AGPL-3.0 they were
-released with.
+![Opciones de StepWeave on BrickLayers](screenshots/20-stepweave_bricklayers_options.png)
 
-## Trademark
+La pestaña **StepWeave** permite activar o desactivar el post-proceso y configurarlo; **Guardar configuración**
+la conserva en `/data/slicer/stepweave_config.json` y **Valores por defecto** la restablece:
 
-PrintStash is the name and mark of this self-hosted, source-available project,
-published at [xiao-villamor/PrintStash](https://github.com/xiao-villamor/PrintStash)
-and [printstash.org](https://www.printstash.org). It is not affiliated with,
-endorsed by, or connected to any separately hosted service using the same name.
-Services reusing the name should clearly distinguish themselves from this project.
+| Opción | Valor por defecto | Para qué sirve |
+| --- | --- | --- |
+| Activar StepWeave | activado | Activa o desactiva todo el post-proceso |
+| Capa de inicio | `3` | Primera capa en la que se aplica BrickLayers |
+| Multiplicador de extrusión | `1,05` | Se aplica a las líneas procesadas |
+| Diámetro de boquilla (mm) | `0,4` | Calcula el desplazamiento seguro |
+| Entrelazar superficies inferiores | activado | Alterna Z en el relleno sólido |
+| Entrelazar última capa superior | desactivado | Requiere superficies inferiores |
+| Detectar puentes y omitir BrickLayers | desactivado | Evita BrickLayers en capas donde los puentes pueden fallar |
+| Proteger puentes | activado | Imprime los puentes tras los perímetros desplazados |
+| Capas ignoradas / Rangos | vacío | Lista (`10, 15, 21`) o pares inicio,fin (`1,10,40,43`) a excluir |
+
+**Recomendaciones del script:** usa el orden de paredes *Interior/Exterior* y el generador de paredes *Classic*
+(Arachne puede producir bucles huérfanos), y en Bambu Lab X1C desactiva *Arc fitting* en *Calidad → Precisión*.
+El soporte de arcos del script está desactivado por ahora. Consulta el
+[repositorio de StepWeave](https://github.com/RafaelReyesCarmona/StepWeave-on-BrickLayers) para el detalle.
+
+## Laminador externo y personalización
+
+El laminado integrado no te obliga a usarlo: puedes seguir con tu laminador de escritorio o personalizar el motor.
+
+### 1. Abrir el archivo en tu laminador de escritorio
+
+El menú **Abrir en el laminador** admite **OrcaSlicer**, **Bambu Studio** y **PrusaSlicer** mediante su protocolo de
+URL (`orcaslicer://`, `bambustudio://`, `prusaslicer://`).
+
+- Marca uno como **preferido** y PrintStash lo usará por defecto.
+- **Volver a detectar laminadores** comprueba cuáles tiene registrados tu sistema.
+- En Windows, con un laminador portable o instalado en otra ruta, la llave inglesa abre la configuración: indica la
+  **ruta completa del `.exe`** y descarga el archivo `.reg` que registra (o elimina) el protocolo. Las rutas se
+  guardan en el navegador.
+- Requiere que el protocolo esté registrado y que el laminador pueda acceder a la dirección de tu servidor (y a su
+  certificado, si usas HTTPS). Si no se abre, descarga el archivo original.
+
+![Menú de laminadores externos, con laminador preferido y detección](screenshots/18-option-slicer.png)
+
+### 2. Usar otro motor de laminado
+
+La API de PrintStash habla con el worker a través de la variable **`ORCA_WORKER_URL`**
+(por defecto `http://orca-worker:8001`). Cámbiala para apuntar a otra instancia del worker, por ejemplo con otra
+versión de OrcaSlicer o más recursos. La API del worker (`/slice`, `/profiles`, `/scripts`…) está definida en
+[`orca-worker/main.py`](./orca-worker/main.py).
+
+> [!IMPORTANT]
+> PrintStash y el worker intercambian **rutas de archivo**, no los archivos: el worker debe montar el mismo
+> volumen `/data` que PrintStash. Un worker en otra máquina necesita ese volumen compartido (por ejemplo, NFS).
+
+### 3. Añadir tus propios scripts de post-proceso
+
+El worker lista los scripts `.py`, `.sh` y `.pl` de la carpeta indicada por `ORCA_SCRIPTS_DIR`
+(por defecto `/opt/orca/post_scripts`) y el panel te deja elegir uno al laminar. Una línea `DESC:` en las primeras
+ocho líneas del script se muestra como descripción. Para añadir los tuyos, monta una carpeta en el worker:
+
+```yaml
+  orca-worker:
+    environment:
+      ORCA_SCRIPTS_DIR: /scripts
+    volumes:
+      - printstash:/data
+      - ./mis-scripts:/scripts:ro
+```
+
+> [!CAUTION]
+> Los scripts se ejecutan con los permisos del contenedor del worker. Añade solo scripts que hayas revisado.
+> Al cambiar `ORCA_SCRIPTS_DIR` dejas de ver los scripts incluidos (StepWeave + BrickLayers) salvo que los copies
+> a tu carpeta.
+
+## Documentación
+
+- Este fork: la [web del proyecto](https://rafaelreyescarmona.github.io/PrintStash-Slice/) y esta página.
+- Hook nativo de OrcaSlicer de escritorio hacia PrintStash: [`docs/orcaslicer.md`](docs/orcaslicer.md).
+- Todo lo demás (biblioteca, impresoras, costes, copias de seguridad, usuarios y permisos, API):
+  [documentación de PrintStash](https://www.printstash.org/es/docs/) y [`docs/`](docs/README.md).
+
+## Estado y limitaciones
+
+- **Novedades de este fork:** son recientes y han tenido poca validación fuera de la instalación del autor. Revisa
+  siempre el G-code antes de imprimir: PrintStash no verifica que sea seguro para tu impresora.
+- **Solo AMD64** para el worker y StepWeave.
+- El motor es una compilación de OrcaSlicer 2.6.0-dev con la modificación de vista previa del post-proceso, no la
+  versión estable.
+- El laminado usa un perfil de filamento y un proceso por trabajo; el panel no es un editor 3D de la placa.
+- Las integraciones de impresoras (Moonraker/Klipper, Bambu LAN, PrusaLink, OctoPrint, Elegoo) son las del proyecto
+  original; consulta su [guía de impresoras](https://www.printstash.org/es/docs/guides/printers/).
+
+## Contribuir y seguridad
+
+Para incidencias sobre el laminado, StepWeave u OrcaSlicer Web, abre una
+[incidencia en este repositorio](https://github.com/RafaelReyesCarmona/PrintStash-Slice/issues). Para el resto,
+usa el proyecto original y lee [CONTRIBUTING.md](./CONTRIBUTING.md). Vulnerabilidades: [SECURITY.md](./SECURITY.md).
+
+## Licencia y créditos
+
+PrintStash Slice se distribuye bajo la [**Elastic License 2.0**](./LICENSE), la misma que el proyecto original:
+puedes usarlo, copiarlo, modificarlo y autoalojarlo, incluso en tu empresa, pero **no** ofrecerlo a terceros como
+servicio alojado o gestionado ni eliminar sus avisos y claves de licencia.
+
+Créditos:
+
+- [**PrintStash**](https://github.com/xiao-villamor/PrintStash), de xiao-villamor y colaboradores: la base de este fork.
+- [**OrcaSlicer**](https://github.com/OrcaSlicer/OrcaSlicer) (AGPL-3.0), motor de laminado; se ejecuta como programa
+  independiente en el contenedor del worker.
+- [**OrcaSlicer Post-processing view**](https://github.com/RafaelReyesCarmona/OrcaSlicer_Post-processing_view): fork de
+  OrcaSlicer que muestra el resultado del post-proceso en la vista previa.
+- [**StepWeave on BrickLayers**](https://github.com/RafaelReyesCarmona/StepWeave-on-BrickLayers), fork de
+  [BrickLayers](https://github.com/GeekDetour/BrickLayers) de GeekDetour.
+- [**SimplyPrint slicer-profiles-db**](https://github.com/SimplyPrint/slicer-profiles-db): base de perfiles. La idea
+  de laminar en la nube con el motor de OrcaSlicer está inspirada en el
+  [panel de control de SimplyPrint](https://simplyprint.io/es/features/control-panel); este proyecto no está
+  afiliado a SimplyPrint.
+
+*PrintStash* es el nombre del proyecto original (ver [TRADEMARKS.md](./TRADEMARKS.md)). «PrintStash Slice» es un
+fork independiente y no representa al proyecto original.

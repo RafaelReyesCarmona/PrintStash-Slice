@@ -4,7 +4,7 @@ export function launcherButton(iconUrl: string) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "launcher";
-  button.setAttribute("aria-label", "Import to PrintStash");
+  button.setAttribute("aria-label", "Import to PrintStash Slice");
 
   const mark = document.createElement("img");
   mark.className = "launcher-mark";

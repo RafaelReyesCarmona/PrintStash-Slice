@@ -519,7 +519,7 @@ describe("Migration recovery navigation", () => {
       await screen.findByRole("link", { name: "Recovery and reverse migration instructions" }),
     ).toHaveAttribute(
       "href",
-      "https://github.com/xiao-villamor/PrintStash/blob/main/docs/storage-migration.md",
+      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/storage-migration.md",
     );
   });
   it("opens another persisted run from history", async () => {

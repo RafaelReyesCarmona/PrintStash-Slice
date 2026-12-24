@@ -97,7 +97,7 @@ describe("slot uploads", () => {
     expect(next.requests.every((request) => request.bytes <= 1 * MiB)).toBe(true);
   });
 
-  it("returns PrintStash's own size refusal instead of splitting the file", async () => {
+  it("returns PrintStash Slice's own size refusal instead of splitting the file", async () => {
     const send = async () => json({ detail: "upload_too_large" }, 413);
     const result = await uploadSlotBytes({
       send,
@@ -140,7 +140,7 @@ describe("slot uploads", () => {
       (error) => error,
     );
     expect(failure).toBeInstanceOf(UploadTooLargeError);
-    expect(failure.message).toContain("Update PrintStash");
+    expect(failure.message).toContain("Update PrintStash Slice");
   });
 
   it("refuses to complete when the server stored a different count", async () => {

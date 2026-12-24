@@ -41,7 +41,7 @@ function captureReceipt(payload: unknown): { itemId: number; slots: unknown } {
     !Number.isSafeInteger(payload.item.id) ||
     payload.item.id <= 0
   ) {
-    throw new Error("PrintStash returned invalid capture upload slots.");
+    throw new Error("PrintStash Slice returned invalid capture upload slots.");
   }
   return { itemId: payload.item.id, slots: "slots" in payload ? payload.slots : undefined };
 }
@@ -77,7 +77,7 @@ function captureSlots(value: unknown, count: number): CaptureUploadSlot[] {
     !value.every(isCaptureSlot) ||
     new Set(value.map((slot) => slot.id)).size !== count
   ) {
-    throw new Error("PrintStash returned invalid capture upload slots.");
+    throw new Error("PrintStash Slice returned invalid capture upload slots.");
   }
   return value;
 }
@@ -102,8 +102,8 @@ export class CaptureCapacityError extends CaptureResponseError {
   constructor(readonly reason: "staging_capacity_exceeded" | "staging_capacity_unavailable") {
     super(
       reason === "staging_capacity_unavailable"
-        ? "PrintStash could not measure staging space. Check its staging directory and disk access."
-        : "PrintStash capture capacity is full. Clear completed Pending Imports or free staging space, then retry.",
+        ? "PrintStash Slice could not measure staging space. Check its staging directory and disk access."
+        : "PrintStash Slice capture capacity is full. Clear completed Pending Imports or free staging space, then retry.",
       reason,
     );
   }
@@ -157,7 +157,7 @@ function matchingSlot(slots: CaptureUploadSlot[], upload: PreparedCaptureFile): 
     slot.size_bytes !== upload.declaration.size_bytes ||
     slot.sha256 !== upload.declaration.sha256
   ) {
-    throw new Error("PrintStash returned invalid capture upload slots.");
+    throw new Error("PrintStash Slice returned invalid capture upload slots.");
   }
   return slot;
 }
@@ -194,7 +194,7 @@ export async function captureDirectFile({
   if (!response.ok) {
     throw await CaptureResponseError.from(
       response,
-      "PrintStash could not attach the selected file.",
+      "PrintStash Slice could not attach the selected file.",
     );
   }
   return response.json();
@@ -291,7 +291,7 @@ export async function captureRichFiles({
     if (!created.ok)
       throw await CaptureResponseError.from(
         created,
-        `PrintStash returned ${created.status} while creating upload slots.`,
+        `PrintStash Slice returned ${created.status} while creating upload slots.`,
       );
     return captureReceipt(await created.json());
   };
@@ -319,7 +319,7 @@ export async function captureRichFiles({
         if (!uploaded.ok)
           throw await CaptureResponseError.from(
             uploaded,
-            `PrintStash returned ${uploaded.status} while uploading a selected file.`,
+            `PrintStash Slice returned ${uploaded.status} while uploading a selected file.`,
           );
       };
       await stageRequest("slot_upload", uploadSlot);
@@ -338,7 +338,7 @@ export async function captureRichFiles({
       if (!finalized.ok)
         throw await CaptureResponseError.from(
           finalized,
-          `PrintStash returned ${finalized.status} while finalizing the capture.`,
+          `PrintStash Slice returned ${finalized.status} while finalizing the capture.`,
         );
       return finalized.json();
     };

@@ -51,7 +51,7 @@ class TestFetchReleaseStatus:
                 200,
                 json={
                     "tag_name": "v0.10.1",
-                    "html_url": "https://github.com/xiao-villamor/PrintStash/releases/tag/v0.10.1",
+                    "html_url": "https://github.com/RafaelReyesCarmona/PrintStash-Slice/releases/tag/v0.10.1",
                     "published_at": "2026-07-14T10:00:00Z",
                 },
             )

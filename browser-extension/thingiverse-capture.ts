@@ -50,7 +50,7 @@ export type ThingiverseFailureCode =
 export function thingiverseFailureMessage(code?: ThingiverseFailureCode): string {
   switch (code) {
     case "challenge":
-      return "Thingiverse blocked access to its file list. Refresh this page and try again. If the files remain visible but PrintStash still cannot list them, download one and attach it in Pending Imports.";
+      return "Thingiverse blocked access to its file list. Refresh this page and try again. If the files remain visible but PrintStash Slice still cannot list them, download one and attach it in Pending Imports.";
     case "files_missing":
       return "Thingiverse did not expose its file list. Refresh the Files page, then try again. If it still fails, download one file and attach it in Pending Imports.";
     case "invalid_file_data":
@@ -62,7 +62,7 @@ export function thingiverseFailureMessage(code?: ThingiverseFailureCode): string
     case "request_failed":
       return "Thingiverse's file service did not respond. Try again, or download one file and attach it in Pending Imports.";
     default:
-      return "Thingiverse returned file information PrintStash could not safely use. Refresh the Files page and try again, or attach a downloaded file in Pending Imports.";
+      return "Thingiverse returned file information PrintStash Slice could not safely use. Refresh the Files page and try again, or attach a downloaded file in Pending Imports.";
   }
 }
 

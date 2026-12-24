@@ -178,7 +178,7 @@ function signInRequired(base: string) {
   return new VaultAccessError(
     "sign_in",
     base,
-    `${new URL(base).host} shows a sign-in page in front of PrintStash. Open it in a tab, sign in, then connect again.`,
+    `${new URL(base).host} shows a sign-in page in front of PrintStash Slice. Open it in a tab, sign in, then connect again.`,
   );
 }
 
@@ -353,8 +353,8 @@ async function responseDetail(response: Response, fallback: string): Promise<str
   if (typeof body.detail === "string") {
     const messages = {
       invalid_credentials: "The username or API key is incorrect.",
-      not_authenticated: "The PrintStash connection expired. Reconnect and try again.",
-      insufficient_scope: "This PrintStash user does not have import permission.",
+      not_authenticated: "The PrintStash Slice connection expired. Reconnect and try again.",
+      insufficient_scope: "This PrintStash Slice user does not have import permission.",
       provide_password_or_api_key: "Enter a username and named API key.",
     };
     return messages[body.detail as keyof typeof messages] || body.detail;
@@ -375,7 +375,7 @@ async function browserPairingClaimError(response: Response): Promise<Error> {
   const body = await response.json().catch(() => null);
   if (response.status === 400) {
     return new PairingValidationError(
-      "That pairing code is invalid or expired. Create a new one in PrintStash.",
+      "That pairing code is invalid or expired. Create a new one in PrintStash Slice.",
       "code",
     );
   }
@@ -385,7 +385,7 @@ async function browserPairingClaimError(response: Response): Promise<Error> {
       "name",
     );
   }
-  return new Error("PrintStash could not complete pairing. Try again.");
+  return new Error("PrintStash Slice could not complete pairing. Try again.");
 }
 
 function requireCredentials(username: unknown, apiKey: unknown) {
@@ -429,8 +429,8 @@ async function unreachableVault(fetchImpl: typeof fetch, base: string) {
     "unreachable",
     base,
     new URL(base).protocol === "https:"
-      ? `Couldn't reach PrintStash at ${host}. Check the address and that the server is running. If it uses a self-signed certificate, open it in a tab and accept the certificate, then connect again.`
-      : `Couldn't reach PrintStash at ${host}. Check the address and that PrintStash is running there.`,
+      ? `Couldn't reach PrintStash Slice at ${host}. Check the address and that the server is running. If it uses a self-signed certificate, open it in a tab and accept the certificate, then connect again.`
+      : `Couldn't reach PrintStash Slice at ${host}. Check the address and that PrintStash Slice is running there.`,
   );
 }
 
@@ -461,11 +461,13 @@ async function vaultLogin({
     }),
   });
   if (!login.ok) {
-    throw new Error(await responseDetail(login, `PrintStash login returned ${login.status}.`));
+    throw new Error(
+      await responseDetail(login, `PrintStash Slice login returned ${login.status}.`),
+    );
   }
   const loginBody = await login.json().catch(() => null);
   if (!loginBody || typeof loginBody.access_token !== "string" || !loginBody.access_token) {
-    throw new Error("PrintStash did not return an access token.");
+    throw new Error("PrintStash Slice did not return an access token.");
   }
   return loginBody.access_token;
 }
@@ -504,7 +506,7 @@ async function verifyVaultHealth({ fetchImpl, base }: { fetchImpl: typeof fetch;
   if ([401, 403, 407].includes(health.status) && healthBody === null) {
     throw signInRequired(base);
   }
-  throw new Error("That URL is not a PrintStash server.");
+  throw new Error("That URL is not a PrintStash Slice server.");
 }
 
 export async function claimBrowserPairing({
@@ -518,7 +520,7 @@ export async function claimBrowserPairing({
   code: string;
   name?: string;
 }) {
-  if (!String(code ?? "").trim()) throw new Error("Enter the pairing code from PrintStash.");
+  if (!String(code ?? "").trim()) throw new Error("Enter the pairing code from PrintStash Slice.");
   const { base, ...capabilities } = await verifyVaultHealth({
     fetchImpl,
     base: normalizeVault(vault),
@@ -537,7 +539,7 @@ export async function claimBrowserPairing({
   }
   const payload = await claimed.json().catch(() => null);
   if (!payload || typeof payload.credential !== "string" || !payload.credential) {
-    throw new Error("PrintStash did not return a browser credential.");
+    throw new Error("PrintStash Slice did not return a browser credential.");
   }
   return {
     base,
@@ -585,12 +587,12 @@ export async function verifyVaultConnection({
   });
   if (!profile.ok) {
     throw new Error(
-      await responseDetail(profile, `PrintStash profile check returned ${profile.status}.`),
+      await responseDetail(profile, `PrintStash Slice profile check returned ${profile.status}.`),
     );
   }
   const user = await profile.json().catch(() => null);
   if (!user || typeof user.username !== "string" || typeof user.is_superuser !== "boolean") {
-    throw new Error("PrintStash returned an invalid user profile.");
+    throw new Error("PrintStash Slice returned an invalid user profile.");
   }
   return { base, ...capabilities, accessToken, user };
 }
@@ -598,7 +600,7 @@ export async function verifyVaultConnection({
 /** A capture endpoint rejected the current browser or access credential. */
 export class CaptureAuthenticationError extends Error {
   constructor() {
-    super("The PrintStash connection expired. Reconnect and try again.");
+    super("The PrintStash Slice connection expired. Reconnect and try again.");
     this.name = "CaptureAuthenticationError";
   }
 }
@@ -618,7 +620,7 @@ export class CaptureResponseError extends Error {
       typeof detail === "string" && /^[a-z][a-z0-9_]{0,127}$/.test(detail) ? detail : undefined;
     return new CaptureResponseError(
       code === "insufficient_scope"
-        ? "This PrintStash user does not have import permission."
+        ? "This PrintStash Slice user does not have import permission."
         : message,
       code,
     );

@@ -5,15 +5,15 @@ export type ImportIntent = "import" | "review";
 
 export const captureRecoveryMessages: Record<string, string> = {
   url_target_not_public:
-    "PrintStash can't download from local or private addresses. Download the file and attach it instead.",
+    "PrintStash Slice can't download from local or private addresses. Download the file and attach it instead.",
   staging_expired:
     "These files expired before they could be imported. Return to the source and capture them again.",
   provider_auth_failed:
-    "Sign in to the source or reconnect the provider in PrintStash, then try again.",
+    "Sign in to the source or reconnect the provider in PrintStash Slice, then try again.",
   browser_device_name_in_use:
     "A browser with this name is already paired. Choose a different name.",
   resolve_failed:
-    "PrintStash couldn't read this source. Open it to check access, or download the file and attach it.",
+    "PrintStash Slice couldn't read this source. Open it to check access, or download the file and attach it.",
   capture_already_pending:
     "This capture is already in Pending Imports. Open the existing item to continue.",
   capture_upload_slots_incomplete:

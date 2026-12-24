@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 
 GITHUB_LATEST_RELEASE_URL = (
-    "https://api.github.com/repos/xiao-villamor/PrintStash/releases/latest"
+    "https://api.github.com/repos/RafaelReyesCarmona/PrintStash-Slice/releases/latest"
 )
 _CACHE_TTL_SECONDS = 6 * 60 * 60
 _VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$")

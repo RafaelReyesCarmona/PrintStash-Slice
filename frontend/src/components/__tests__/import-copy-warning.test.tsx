@@ -91,7 +91,7 @@ describe("ImportCopyWarning", () => {
 
     expect(screen.getByRole("link", { name: "Storage layout guide" })).toHaveAttribute(
       "href",
-      "https://github.com/xiao-villamor/PrintStash/blob/main/docs/deployment.md#hard-linked-imports",
+      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/deployment.md#hard-linked-imports",
     );
   });
 

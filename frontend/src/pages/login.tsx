@@ -32,7 +32,7 @@ import { useI18n } from "@/lib/i18n";
 
 /** Where an operator learns how a forgotten password is reset; there is no self-service reset. */
 const PASSWORD_RECOVERY_DOCS =
-  "https://github.com/xiao-villamor/PrintStash/blob/main/docs/first-run.md#forgotten-password";
+  "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/first-run.md#forgotten-password";
 
 /** What the OIDC redirect back to /login is telling us, read once from the URL. */
 type OidcCallback = "none" | "success" | "failed";

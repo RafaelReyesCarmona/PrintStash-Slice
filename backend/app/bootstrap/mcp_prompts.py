@@ -129,7 +129,7 @@ def register_library_prompts(server: MCPServer[Any]) -> None:
             "Use check_printstash_update to compare the running version with the official stable release. "
             "If the release check is unavailable, verify the release on the official PrintStash GitHub repository. "
             "Review the release notes and the deployment guide at "
-            "https://github.com/xiao-villamor/PrintStash/blob/main/docs/deployment.md. "
+            "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/deployment.md. "
             "Identify how this vault is deployed, the backup and migration requirements, and the commands for that deployment. "
             "If you have authorized access to the deployment, use its upgrade procedure and verify the running version afterward. "
             "If you only have the MCP connection, give me the verified upgrade steps and say that the server still needs updating."

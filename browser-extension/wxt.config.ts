@@ -17,8 +17,9 @@ export default defineConfig({
     },
   },
   manifest: ({ browser }) => ({
-    name: "PrintStash",
-    description: "Send selected marketplace models and print profiles to PrintStash for review.",
+    name: "PrintStash Slice",
+    description:
+      "Send selected marketplace models and print profiles to PrintStash Slice for review.",
     permissions: ["activeTab", "scripting", "storage"],
     host_permissions: ["http://localhost/*", "http://127.0.0.1/*", "http://[::1]/*"],
     optional_host_permissions: ["http://*/*", "https://*/*"],
@@ -41,7 +42,7 @@ export default defineConfig({
       },
     ],
     action: {
-      default_title: "PrintStash",
+      default_title: "PrintStash Slice",
       default_icon: {
         16: "icon-16.png",
         32: "icon-32.png",

@@ -55,12 +55,12 @@ describe("WorkspaceMenu", () => {
       "Settings",
       "LanguageEnglish",
       "Connect MCP",
-      "Docsprintstash.org",
+      "DocsGitHub",
       "Log out",
     ]);
   });
   describe("Connect MCP", () => {
-    const guide = "https://github.com/xiao-villamor/PrintStash/blob/main/docs/mcp.md";
+    const guide = "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/mcp.md";
 
     async function openMcpMenu() {
       const workspace = await openMenu();
@@ -209,7 +209,7 @@ describe("WorkspaceMenu", () => {
     const menu = await openMenu();
     expect(within(menu).getByRole("menuitem", { name: /Docs/ })).toHaveAttribute(
       "href",
-      "https://www.printstash.org/docs/",
+      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/tree/main/docs",
     );
   });
   it("keeps all mobile destinations reachable", async () => {

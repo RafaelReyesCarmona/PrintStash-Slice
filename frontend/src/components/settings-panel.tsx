@@ -2343,7 +2343,7 @@ export function SettingsPanel() {
                 </code>
                 <p className="text-sm text-muted-foreground">
                   {uiText(
-                    "Paste this code to approve the exact list above. PrintStash checks storage and a recent independent S3 backup before starting the recovery period.",
+                    "Paste this code to approve the exact list above. PrintStash Slice checks storage and a recent independent S3 backup before starting the recovery period.",
                   )}
                 </p>
                 <input
@@ -3032,7 +3032,7 @@ export function SettingsPanel() {
                     <CircleArrowUp className="mt-0.5 h-4 w-4 shrink-0 text-foreground" />
                     <div>
                       <p className="text-sm font-semibold text-foreground">
-                        {uiText("PrintStash v{value1} is available", {
+                        {uiText("PrintStash Slice v{value1} is available", {
                           value1: String(releaseStatus.latest_version ?? ""),
                         })}
                       </p>
@@ -3281,7 +3281,7 @@ export function SettingsPanel() {
                     >
                       <p className="py-4 text-sm leading-relaxed text-muted-foreground">
                         {uiText(
-                          "Export a versioned archive for migration to another PrintStash installation. Accounts, credentials, settings, and trash are excluded.",
+                          "Export a versioned archive for migration to another PrintStash Slice installation. Accounts, credentials, settings, and trash are excluded.",
                         )}
                       </p>
                     </SettingsCard>
@@ -5423,7 +5423,7 @@ export function SettingsPanel() {
                           <span className="settings-status">{uiText("Setup prepared")}</span>
                           <p className="text-sm text-muted-foreground">
                             {uiText(
-                              "Open the PrintStash extension on this tab to finish the verified connection.",
+                              "Open the PrintStash Slice extension on this tab to finish the verified connection.",
                             )}
                           </p>
                         </div>

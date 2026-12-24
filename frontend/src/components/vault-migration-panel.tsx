@@ -858,7 +858,7 @@ export function VaultMigrationPanel() {
                   </div>
                   <a
                     className="block text-xs text-primary underline underline-offset-4"
-                    href="https://github.com/xiao-villamor/PrintStash/blob/main/docs/storage-migration.md"
+                    href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/storage-migration.md"
                     target="_blank"
                     rel="noreferrer"
                   >

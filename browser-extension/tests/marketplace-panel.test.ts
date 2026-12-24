@@ -233,7 +233,7 @@ describe("marketplace panel", () => {
     expect(document.querySelectorAll("#printstash-capture-panel")).toHaveLength(1);
   });
   it.each(LAUNCHER_VARIANTS)(
-    "renders the %s launcher with the PrintStash mark",
+    "renders the %s launcher with the PrintStash Slice mark",
     async (variant) => {
       await preferences().setVariant(variant);
       mount();
@@ -245,7 +245,7 @@ describe("marketplace panel", () => {
         "chrome-extension://test/icon.svg",
       );
       expect(shell.querySelector("button")?.getAttribute("aria-label")).toBe(
-        "Import to PrintStash",
+        "Import to PrintStash Slice",
       );
     },
   );
@@ -262,7 +262,7 @@ describe("marketplace panel", () => {
     expect(shell.querySelector("iframe")!.hidden).toBe(false);
     expect(shell.querySelector(".launcher-close")?.textContent).toBe("×");
     expect(shell.querySelector("button")?.getAttribute("aria-label")).toBe(
-      "Close PrintStash panel",
+      "Close PrintStash Slice panel",
     );
   });
 

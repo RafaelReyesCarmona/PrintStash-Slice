@@ -88,7 +88,7 @@ function adapter(overrides: Partial<ProviderAdapter<string>> = {}): ProviderAdap
 }
 
 describe("transferSelection", () => {
-  it("creates nothing in PrintStash when the provider refuses the files", async () => {
+  it("creates nothing in PrintStash Slice when the provider refuses the files", async () => {
     const server = vault();
     const refusal = new CaptureFailure("printables_links_http", "Sign in.", "sign_in");
     await expect(

@@ -1,7 +1,7 @@
-# Publicar PrintStash en Chrome Web Store
+# Publicar PrintStash Slice en Chrome Web Store
 
-Este documento prepara una primera publicación. La extensión requiere una
-instancia de PrintStash; no incluye un servidor ni crea una cuenta de alojamiento.
+Este documento prepara la publicación de la extensión **PrintStash Slice**. La extensión requiere una
+instancia de PrintStash Slice (o PrintStash compatible); no incluye un servidor ni crea una cuenta de alojamiento.
 La interfaz y los textos de la ficha están en inglés.
 
 ## Generar el archivo que se sube
@@ -47,19 +47,19 @@ ni inicia un navegador y no sustituye esta prueba.
 
 ## Textos de la ficha
 
-**Name:** PrintStash
+**Name:** PrintStash Slice
 
-**Summary:** Send models from MakerWorld, Printables, Thingiverse, or direct file links to PrintStash.
+**Summary:** Send models from MakerWorld, Printables, Thingiverse, or direct file links to PrintStash Slice.
 
 **Language:** English
 
 **Description:**
 
 ```text
-Bring the models you find online into your own PrintStash library.
+Bring the models you find online into your own PrintStash Slice library.
 
-The PrintStash browser extension connects your browser to your self-hosted
-PrintStash server. Send a supported model page or direct file link to Pending Imports,
+The PrintStash Slice browser extension connects your browser to your self-hosted
+PrintStash Slice server. Send a supported model page or direct file link to Pending Imports,
 then review the files before adding them to your library.
 
 • Pair your browser with a one-time code from PrintStash Settings → Imports.
@@ -82,13 +82,13 @@ sent to PrintStash. Open Help & privacy in the popup for setup instructions,
 permissions and the complete privacy policy.
 ```
 
-**Support URL:** <https://github.com/xiao-villamor/PrintStash/issues>
+**Support URL:** <https://github.com/RafaelReyesCarmona/PrintStash-Slice/issues>
 
-**Homepage:** <https://www.printstash.org/en/>
+**Homepage:** <https://rafaelreyescarmona.github.io/PrintStash-Slice/>
 
-**Privacy policy URL:** <https://www.printstash.org/en/extension-privacy/>
+**Privacy policy URL:** <https://rafaelreyescarmona.github.io/PrintStash-Slice/extension-privacy.html>
 
-**Política en español:** <https://www.printstash.org/es/extension-privacy/>
+**Política en español:** la misma página incluye la versión en español.
 
 ## Privacy practices
 
@@ -121,8 +121,8 @@ que envías; no marques «no se recogen datos» por el hecho de que sea self-hos
 
 La política completa está en `entrypoints/help/index.html`, sección **Privacy
 policy**, y en la página `help.html` del paquete. La versión pública vive en
-`printstash-landing`, en inglés y español. Para el campo **Privacy policy URL**,
-usa `https://www.printstash.org/en/extension-privacy/`.
+`site/extension-privacy.html` de este repositorio (GitHub Pages), en inglés y español. Para el campo **Privacy policy URL**,
+usa `https://rafaelreyescarmona.github.io/PrintStash-Slice/extension-privacy.html`.
 
 Antes de enviar la ficha, comprueba que esa página carga sin iniciar sesión.
 Una URL `chrome-extension://`, `localhost` o un archivo local no sirve. En futuras
@@ -152,9 +152,9 @@ aprobación ficticios a las imágenes.
 ```text
 This extension requires a self-hosted PrintStash server. It does not require an
 account with the extension publisher. Installation instructions for the server
-are available in the linked PrintStash repository README.
+are available in the linked PrintStash Slice repository README.
 
-1. Start PrintStash locally and complete its initial account setup.
+1. Start PrintStash Slice locally and complete its initial account setup.
 2. In PrintStash Settings → Imports, create a browser pairing code.
 3. Open the extension, enter the local server URL and code, and click Pair browser.
 4. Open a supported model page, reopen the extension, and select Send to Pending

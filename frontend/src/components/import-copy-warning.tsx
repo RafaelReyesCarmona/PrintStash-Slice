@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import type { StorageHealthRead } from "@/types";
 
 const LAYOUT_GUIDE =
-  "https://github.com/xiao-villamor/PrintStash/blob/main/docs/deployment.md#hard-linked-imports";
+  "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/deployment.md#hard-linked-imports";
 
 /**
  * Warns that imports copy every file instead of hard-linking it.

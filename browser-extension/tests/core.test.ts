@@ -83,7 +83,7 @@ test("keeps invalid pairing responses opaque", async () => {
     (error: Error) => {
       assert.equal(
         error.message,
-        "That pairing code is invalid or expired. Create a new one in PrintStash.",
+        "That pairing code is invalid or expired. Create a new one in PrintStash Slice.",
       );
       assert.equal(error.message.includes("pairing-secret"), false);
       return true;
@@ -130,7 +130,7 @@ test("does not expose unexpected pairing response bodies", async () => {
       code: "pairing-secret",
     }),
     (error: Error) => {
-      assert.equal(error.message, "PrintStash could not complete pairing. Try again.");
+      assert.equal(error.message, "PrintStash Slice could not complete pairing. Try again.");
       assert.equal(error.message.includes("database exploded"), false);
       assert.equal(error.message.includes("pairing-secret"), false);
       return true;
@@ -252,7 +252,7 @@ test("defaults localhost and private Vault addresses to HTTP", () => {
   assert.equal(isLocalVault("https://prints.example.com"), false);
 });
 
-test("accepts only fresh same-origin setup packages from the active PrintStash tab", () => {
+test("accepts only fresh same-origin setup packages from the active PrintStash Slice tab", () => {
   const now = Date.UTC(2026, 7, 21, 12, 0, 0);
   const payload = JSON.stringify({
     version: 1,
@@ -297,7 +297,7 @@ test("connects a scheme-less loopback Vault over HTTP", async () => {
   assert.match(itemAt(calls, 0).url, /^http:\/\/localhost:8000\//);
 });
 
-test("verifies the PrintStash service and authenticated user before connecting", async () => {
+test("verifies the PrintStash Slice service and authenticated user before connecting", async () => {
   const calls: Array<{ url: string; options: RequestInit }> = [];
   const fetchImpl = async (url: URL | RequestInfo, options: RequestInit = {}) => {
     const normalizedUrl = requestUrl(url);
@@ -348,7 +348,7 @@ test("verifies the PrintStash service and authenticated user before connecting",
   assert.equal(headerValue(itemAt(calls, 2).options, "Authorization"), "Bearer jwt");
 });
 
-test("does not send credentials when the configured URL is not PrintStash", async () => {
+test("does not send credentials when the configured URL is not PrintStash Slice", async () => {
   const calls: Array<{ url: string; options: RequestInit }> = [];
   await assert.rejects(
     verifyVaultConnection({
@@ -360,7 +360,7 @@ test("does not send credentials when the configured URL is not PrintStash", asyn
       username: "owner",
       apiKey: "psk_secret",
     }),
-    /not a PrintStash server/,
+    /not a PrintStash Slice server/,
   );
   assert.equal(calls.length, 1);
   assert.equal(itemAt(calls, 0).options.body, undefined);
@@ -393,7 +393,7 @@ test("turns API login codes and network failures into actionable connection erro
       username: "owner",
       apiKey: "psk_secret",
     }),
-    /Couldn't reach PrintStash at offline\.example\.com/,
+    /Couldn't reach PrintStash Slice at offline\.example\.com/,
   );
 });
 
@@ -556,7 +556,7 @@ test.each([
           ? Response.json({ status: "ok", name: "PrintStash" })
           : new Response(body, { headers: { "Content-Type": "application/json" } }),
     }),
-    /PrintStash did not return an access token/,
+    /PrintStash Slice did not return an access token/,
   );
 });
 
@@ -576,7 +576,7 @@ describe("capture authentication boundary", () => {
         }),
       ).rejects.toMatchObject({
         name: "CaptureAuthenticationError",
-        message: "The PrintStash connection expired. Reconnect and try again.",
+        message: "The PrintStash Slice connection expired. Reconnect and try again.",
       });
     },
   );
@@ -591,7 +591,7 @@ describe("capture authentication boundary", () => {
       }),
     ).rejects.toMatchObject({
       name: "Error",
-      message: "This PrintStash user does not have import permission.",
+      message: "This PrintStash Slice user does not have import permission.",
       diagnosticCode: "insufficient_scope",
     });
   });
@@ -630,7 +630,7 @@ it.each([
       fetchImpl: async () =>
         body === undefined ? new Response("unreadable") : Response.json(body, { status }),
     }),
-  ).rejects.toThrow("That URL is not a PrintStash server.");
+  ).rejects.toThrow("That URL is not a PrintStash Slice server.");
 });
 
 describe("model title from a marketplace tab title", () => {
@@ -781,12 +781,12 @@ describe("reaching a server", () => {
     expect(requests).toHaveLength(1);
   });
 
-  it("still calls an ordinary website not a PrintStash server", async () => {
+  it("still calls an ordinary website not a PrintStash Slice server", async () => {
     await expect(
       verifyVaultReachability({
         vault: "https://prints.example.com",
         fetchImpl: async () => new Response("<html>Router</html>", { status: 200 }),
       }),
-    ).rejects.toThrow("not a PrintStash server");
+    ).rejects.toThrow("not a PrintStash Slice server");
   });
 });

@@ -497,7 +497,7 @@ function recoverCaptureConnection() {
   editingConnection = false;
   connectionPanel.hidden = false;
   cancelButton.hidden = true;
-  renderConnection("error", { detail: "Reconnect PrintStash to continue importing." });
+  renderConnection("error", { detail: "Reconnect PrintStash Slice to continue importing." });
   showStatus();
 }
 
@@ -516,7 +516,7 @@ function clearCandidateSelection() {
   pendingSelection = null;
   candidatePanel.hidden = true;
   candidateList.replaceChildren();
-  captureButton.textContent = "Send to PrintStash";
+  captureButton.textContent = "Send to PrintStash Slice";
 }
 
 function clearManualFileSelection() {
@@ -524,7 +524,7 @@ function clearManualFileSelection() {
   manualFileInput.value = "";
   renderFileName(manualFileInput, manualFileName);
   manualFilePanel.hidden = true;
-  captureButton.textContent = "Send to PrintStash";
+  captureButton.textContent = "Send to PrintStash Slice";
 }
 
 function showCaptureOutcome(
@@ -552,7 +552,7 @@ async function confirmCapture(
   showTransfer(null);
   if (onReady === "import") {
     const itemId = Number(new URL(url).pathname.split("/").at(-1));
-    showStatus("Importing into PrintStash…");
+    showStatus("Importing into PrintStash Slice…");
     const deadline = Date.now() + 90_000;
     while (Date.now() < deadline) {
       let item;
@@ -572,7 +572,7 @@ async function confirmCapture(
           Number.isSafeInteger(model) && Number(model) > 0
             ? `${capture.config.vault}/models/${model}`
             : url,
-          "Open in PrintStash",
+          "Open in PrintStash Slice",
         );
         return;
       }
@@ -592,14 +592,14 @@ async function confirmCapture(
       await capture.run(() => new Promise((resolve) => setTimeout(resolve, 650)));
     }
     showCaptureOutcome(
-      "Import started. Open PrintStash to check its progress.",
+      "Import started. Open PrintStash Slice to check its progress.",
       url,
-      "Open in PrintStash",
+      "Open in PrintStash Slice",
       "",
     );
     return;
   }
-  showCaptureOutcome("Sent to Pending Imports", url, "Review in PrintStash");
+  showCaptureOutcome("Sent to Pending Imports", url, "Review in PrintStash Slice");
 }
 
 async function primeImportContext(config: Config, authorization: string) {
@@ -632,7 +632,7 @@ async function primeImportContext(config: Config, authorization: string) {
       const url = previous.resulting_model_id
         ? `${config.vault}/models/${previous.resulting_model_id}`
         : captureReviewUrl(config.vault, previous);
-      showCaptureOutcome("Already in PrintStash", url, "Open");
+      showCaptureOutcome("Already in PrintStash Slice", url, "Open");
       importAgainButton.hidden = false;
     }
   } catch (error) {
@@ -1031,7 +1031,8 @@ function renderConnection(
     connectionDetail.textContent = detail || "Review the URL and credentials below.";
   } else {
     connectionTitle.textContent = "Not connected";
-    connectionDetail.textContent = detail || "Connect a PrintStash server to start importing.";
+    connectionDetail.textContent =
+      detail || "Connect a PrintStash Slice server to start importing.";
   }
   connectionStatus.title = connectionDetail.textContent;
   connectionHostLabel.hidden = !config;
@@ -1089,7 +1090,7 @@ async function ensureVaultPermission(origins: string[], requestPermission: boole
   if (!granted) {
     throw new Error(
       requestPermission
-        ? "Permission to contact this PrintStash server was not granted."
+        ? "Permission to contact this PrintStash Slice server was not granted."
         : "Reconnect this server to restore its browser permission.",
     );
   }
@@ -1720,7 +1721,7 @@ changeFiles.addEventListener("click", () => {
 
 async function runCapture() {
   if (!connectedConfig || connectionState !== "connected") {
-    showStatus("Connect PrintStash before importing.", "error");
+    showStatus("Connect PrintStash Slice before importing.", "error");
     return;
   }
   if (importBusy || checkingImportContext || captureButton.disabled) return;
@@ -1731,7 +1732,7 @@ async function runCapture() {
   const config = { ...connectedConfig };
   const authorization = accessToken || config.deviceCredential;
   if (!authorization) {
-    showStatus("The browser connection expired. Connect PrintStash again.", "error");
+    showStatus("The browser connection expired. Connect PrintStash Slice again.", "error");
     return;
   }
   collection.close();
@@ -1979,7 +1980,7 @@ async function runCapture() {
           offerManualFile({ kind: "direct", url: captureUrlForVault(activePage.url) });
         }
         showStatus(
-          "PrintStash can't download from local or private addresses. Download the file and attach it instead.",
+          "PrintStash Slice can't download from local or private addresses. Download the file and attach it instead.",
           "error",
           error.diagnosticCode,
         );
@@ -2048,7 +2049,7 @@ async function refreshCaptureHistory() {
   historyList.hidden = true;
   historyMessage.hidden = false;
   if (!config || !authorization) {
-    historyMessage.textContent = "Connect to PrintStash to see previous captures.";
+    historyMessage.textContent = "Connect to PrintStash Slice to see previous captures.";
     return;
   }
   if (!url || !activeSource || !marketplaceOrigin(url)) {
@@ -2178,7 +2179,7 @@ enablePanel.addEventListener("click", async () => {
   }
   showStatus(
     enabled
-      ? "Panel enabled. Open PrintStash on the page; hiding it keeps transfers running. Reloading the tab requires recovery."
+      ? "Panel enabled. Open PrintStash Slice on the page; hiding it keeps transfers running. Reloading the tab requires recovery."
       : "The panel could not be enabled.",
     enabled ? "" : "error",
   );
@@ -2297,7 +2298,7 @@ async function initialize() {
     fillConnectionForm(prepared);
     connectionPanel.hidden = false;
     renderConnection("disconnected", {
-      detail: "Setup received from this PrintStash tab.",
+      detail: "Setup received from this PrintStash Slice tab.",
     });
     const origins = [permissionOrigin(prepared)];
     const alreadyAllowed = await browser.permissions.contains({ origins }).catch(() => false);

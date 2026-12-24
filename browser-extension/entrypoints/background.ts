@@ -25,14 +25,14 @@ export default defineBackground(() => {
   browser.permissions.onAdded.addListener(({ origins }) => {
     void activation
       .permissionAdded(origins ?? [])
-      .catch(() => console.warn("PrintStash launcher could not be activated."));
+      .catch(() => console.warn("PrintStash Slice launcher could not be activated."));
   });
   void restoreMarketplacePanels(panelApi).catch(() =>
-    console.warn("PrintStash site controls could not be restored."),
+    console.warn("PrintStash Slice site controls could not be restored."),
   );
   browser.permissions.onRemoved.addListener(() => {
     void restoreMarketplacePanels(panelApi).catch(() =>
-      console.warn("PrintStash site controls could not be refreshed."),
+      console.warn("PrintStash Slice site controls could not be refreshed."),
     );
   });
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {

@@ -40,7 +40,7 @@ export async function captureDestinations(options: {
   if (response.status === 401) throw new CaptureAuthenticationError();
   if (!response.ok)
     throw new Error(
-      "Collection suggestions are unavailable. Choose the collection in Pending Imports, or update PrintStash.",
+      "Collection suggestions are unavailable. Choose the collection in Pending Imports, or update PrintStash Slice.",
     );
   const value: unknown = await response.json();
   if (!Array.isArray(value) || value.length > 20)

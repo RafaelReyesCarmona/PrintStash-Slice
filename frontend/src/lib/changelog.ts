@@ -12,7 +12,7 @@
 // silently leaving the About tab on an old release.
 // ─────────────────────────────────────────────────────────────────────────
 
-export const GITHUB_REPO = "xiao-villamor/PrintStash";
+export const GITHUB_REPO = "RafaelReyesCarmona/PrintStash-Slice";
 export const GITHUB_REPO_LABEL = `github.com/${GITHUB_REPO}`;
 
 export interface ChangelogEntry {

@@ -16,7 +16,7 @@ describe("Chrome Web Store ZIP", () => {
   it("packages a production MV3 manifest at the ZIP root", () => {
     expect(manifest.manifest_version).toBe(3);
     expect(manifest.version).toBe(metadata.version);
-    expect(manifest.name).toBe("PrintStash");
+    expect(manifest.name).toBe("PrintStash Slice");
     expect(manifest.description.length).toBeGreaterThan(0);
     expect(manifest.description.length).toBeLessThanOrEqual(132);
     expect(manifest.action.default_popup).toBe("popup.html");
@@ -54,7 +54,7 @@ describe("Chrome Web Store ZIP", () => {
   it("limits the ZIP to production assets", () => {
     const unexpected = Object.keys(files).filter(
       (path) =>
-        !/^(?:manifest\.json|(?:background|marketplace)\.js|(?:popup|help)\.html|icon(?:-\d+\.png|\.svg)|chunks\/[\w-]+\.js|assets\/(?:[\w-]+\.css|vault-network-worker-[\w-]+\.js))$/.test(
+        !/^(?:manifest\.json|(?:background|marketplace)\.js|(?:popup|help)\.html|icon(?:-\d+\.png|\.svg)|chunks\/[\w-]+\.js|assets\/(?:[\w-]+\.css|icon-[\w-]+\.svg|vault-network-worker-[\w-]+\.js))$/.test(
           path,
         ),
     );

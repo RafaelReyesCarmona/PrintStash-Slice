@@ -1,4 +1,4 @@
-# PrintStash
+# PrintStash Slice
 
 This Manifest V3 Chrome, Edge and Firefox extension recognizes individual MakerWorld, Printables, Thingiverse, MyMiniFactory,
 Cults, Thangs, Creality Cloud and MakerOnline publications, Printables collections,
@@ -30,7 +30,7 @@ fixtures and real PrintStash pairing, transfer and Pending Imports storage.
 The [publishing guide](CHROME-WEB-STORE.md) includes listing copy, permission
 justifications, privacy disclosures and reviewer instructions. **Help & privacy**
 in the popup opens the packaged help and privacy policy without a server.
-Use the [public extension privacy policy](https://www.printstash.org/en/extension-privacy/)
+Use the [public extension privacy policy](https://rafaelreyescarmona.github.io/PrintStash-Slice/extension-privacy.html)
 for the store's privacy-policy URL; the site also provides a Spanish version.
 
 ## Install

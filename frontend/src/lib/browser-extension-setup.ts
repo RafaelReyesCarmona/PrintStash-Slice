@@ -1,7 +1,7 @@
 import { onAuthChange } from "@/lib/auth-store";
 
 export const CHROME_EXTENSION_URL =
-  "https://chromewebstore.google.com/detail/printstash/dfeakldahcajangoijfldionahhbeajg";
+  "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md";
 
 export const BROWSER_EXTENSION_SETUP_STORAGE_KEY = "printstash.browser-extension-setup:v1";
 

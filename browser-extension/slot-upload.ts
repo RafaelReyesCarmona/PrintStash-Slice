@@ -65,8 +65,8 @@ export class UploadTooLargeError extends Error {
   constructor(parts: boolean) {
     super(
       parts
-        ? "A proxy in front of PrintStash refuses even small uploads. Raise its request size limit (for example nginx client_max_body_size) or connect to PrintStash directly."
-        : "A proxy in front of PrintStash refused this file as too large. Update PrintStash so the extension can send it in parts, raise the proxy's request size limit, or connect to PrintStash directly.",
+        ? "A proxy in front of PrintStash Slice refuses even small uploads. Raise its request size limit (for example nginx client_max_body_size) or connect to PrintStash Slice directly."
+        : "A proxy in front of PrintStash Slice refused this file as too large. Update PrintStash Slice so the extension can send it in parts, raise the proxy's request size limit, or connect to PrintStash Slice directly.",
     );
     this.name = "UploadTooLargeError";
   }
@@ -165,7 +165,7 @@ export async function uploadSlotBytes({
     }
     if (!response.ok) return response;
     if (body?.received_bytes !== offset + part.size)
-      throw new Error("PrintStash stored a different number of bytes than were sent.");
+      throw new Error("PrintStash Slice stored a different number of bytes than were sent.");
     offset = body.received_bytes;
     progress?.(offset, file.size);
   }

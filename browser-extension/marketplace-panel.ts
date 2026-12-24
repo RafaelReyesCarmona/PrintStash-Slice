@@ -75,7 +75,7 @@ export function mountMarketplacePanel(
   button.setAttribute("aria-expanded", "false");
   const frame = document.createElement("iframe");
   frame.id = "printstash-import-frame";
-  frame.title = "PrintStash import panel";
+  frame.title = "PrintStash Slice import panel";
   frame.hidden = true;
   frame.dataset.state = "closed";
   const isOpen = () => frame.dataset.state === "open";
@@ -98,7 +98,10 @@ export function mountMarketplacePanel(
       settleExit = hideAfterExit(frame);
     }
     button.setAttribute("aria-expanded", String(open));
-    button.setAttribute("aria-label", open ? "Close PrintStash panel" : "Import to PrintStash");
+    button.setAttribute(
+      "aria-label",
+      open ? "Close PrintStash Slice panel" : "Import to PrintStash Slice",
+    );
     if (!open && restoreFocus) button.focus();
   };
   // Some marketplaces stop every click in the capture phase before it reaches

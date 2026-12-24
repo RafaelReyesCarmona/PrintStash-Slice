@@ -546,7 +546,7 @@ test.describe("settings route", () => {
     await expect(mcp.getByRole("link", { name: "ChatGPT setup" })).toBeVisible();
     await expect(mcp.getByRole("link", { name: "Setup guide" })).toHaveAttribute(
       "href",
-      "https://github.com/xiao-villamor/PrintStash/blob/main/docs/mcp.md",
+      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/mcp.md",
     );
     await mcp.getByRole("button", { name: "Copy MCP URL" }).click();
     await expect(mcp.getByRole("status")).toHaveText("Copied");
@@ -600,7 +600,7 @@ test.describe("settings route", () => {
     await expect(page.getByRole("button", { name: "Set up extension" })).toHaveCount(0);
     await expect(
       page.getByText(
-        "Open the PrintStash extension on this tab to finish the verified connection.",
+        "Open the PrintStash Slice extension on this tab to finish the verified connection.",
       ),
     ).toBeVisible();
     const setup = await page.evaluate(() =>
@@ -695,7 +695,7 @@ test.describe("settings route", () => {
     await expect(install).toBeVisible();
     await expect(install).toHaveAttribute(
       "href",
-      "https://chromewebstore.google.com/detail/printstash/dfeakldahcajangoijfldionahhbeajg",
+      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md",
     );
     await expect(install).toHaveAttribute("target", "_blank");
     await expect(install).toHaveAttribute("rel", "noopener noreferrer");
@@ -756,10 +756,10 @@ test.describe("settings route", () => {
   test("settings warns administrators when a newer release is available", async ({ page }) => {
     await page.goto("/settings");
 
-    await expect(page.getByText("PrintStash v0.10.1 is available")).toBeVisible();
+    await expect(page.getByText("PrintStash Slice v0.10.1 is available")).toBeVisible();
     await expect(page.getByRole("link", { name: "View release" })).toHaveAttribute(
       "href",
-      "https://github.com/xiao-villamor/PrintStash/releases/tag/v0.10.1",
+      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/releases/tag/v0.10.1",
     );
   });
 

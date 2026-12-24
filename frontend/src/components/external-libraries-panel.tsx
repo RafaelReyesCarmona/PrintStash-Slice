@@ -184,8 +184,8 @@ function bindingStatus(lib: ExternalLibrary): ExternalLibraryBindingStatus {
       description: !isMounted
         ? uiText("This remote location is verified through its encrypted connection.")
         : lib.writeback_enabled
-          ? uiText("This mounted root is verified for this PrintStash installation.")
-          : uiText("This mounted folder is readable. PrintStash never writes into it."),
+          ? uiText("This mounted root is verified for this PrintStash Slice installation.")
+          : uiText("This mounted folder is readable. PrintStash Slice never writes into it."),
       tone: "bound",
     };
   }
@@ -198,7 +198,7 @@ function bindingStatus(lib: ExternalLibrary): ExternalLibraryBindingStatus {
           },
           get description() {
             return uiText(
-              "PrintStash cannot read this folder. Scans and watching stay paused and nothing is removed from the catalog until its permissions are fixed.",
+              "PrintStash Slice cannot read this folder. Scans and watching stay paused and nothing is removed from the catalog until its permissions are fixed.",
             );
           },
           tone: "recovery",
@@ -209,7 +209,7 @@ function bindingStatus(lib: ExternalLibrary): ExternalLibraryBindingStatus {
           },
           get description() {
             return uiText(
-              "PrintStash cannot find this folder. Scans and watching stay paused and nothing is removed from the catalog until it is mounted again.",
+              "PrintStash Slice cannot find this folder. Scans and watching stay paused and nothing is removed from the catalog until it is mounted again.",
             );
           },
           tone: "recovery",
@@ -928,7 +928,7 @@ function AdminLibrarySourcesPanel({
       <SettingsCard
         title={uiText("Sources")}
         description={uiText(
-          "PrintStash stores catalog metadata and thumbnails only; source files stay in their original location.",
+          "PrintStash Slice stores catalog metadata and thumbnails only; source files stay in their original location.",
         )}
         action={
           <Button
@@ -1460,11 +1460,11 @@ function AdminLibrarySourcesPanel({
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {uiText(
-                    "PrintStash stores catalog metadata and thumbnails only; source files stay in their original location.",
+                    "PrintStash Slice stores catalog metadata and thumbnails only; source files stay in their original location.",
                   )}{" "}
                   {sourceKind === "mounted"
                     ? uiText(
-                        "Mounted sources are read-only: PrintStash never writes into the folder, so a read-only (:ro) mount works. Local folders can also be watched. Switch write-back on later to save new revisions into the folder.",
+                        "Mounted sources are read-only: PrintStash Slice never writes into the folder, so a read-only (:ro) mount works. Local folders can also be watched. Switch write-back on later to save new revisions into the folder.",
                       )
                     : uiText(
                         "Remote sources use bounded manual or scheduled scans and are always read-only.",
@@ -1507,7 +1507,7 @@ function AdminLibrarySourcesPanel({
           description={
             (enrollTarget
               ? uiText(
-                  "New revisions will be saved in the “{value1}” folder instead of the vault. PrintStash adds one small marker file there, so the folder must be writable.",
+                  "New revisions will be saved in the “{value1}” folder instead of the vault. PrintStash Slice adds one small marker file there, so the folder must be writable.",
                   { value1: enrollTarget.source.name },
                 )
               : "") + (command.error ? `\n\n${userMessage(command.error)}` : "")

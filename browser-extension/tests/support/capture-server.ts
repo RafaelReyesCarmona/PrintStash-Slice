@@ -23,11 +23,11 @@ export async function prepareCaptureServer(vault: string) {
         "Content-Type": "application/json",
         Origin: vault,
         Cookie: cookie,
-        "X-PrintStash-Setup-CSRF": csrf,
+        "X-PrintStash Slice-Setup-CSRF": csrf,
       },
       body: JSON.stringify({
         username: `ci-owner-${suffix}`,
-        password: `PrintStash-ci-${randomBytes(16).toString("hex")}`,
+        password: `PrintStash Slice-ci-${randomBytes(16).toString("hex")}`,
         storage_backend: "local",
       }),
     }),

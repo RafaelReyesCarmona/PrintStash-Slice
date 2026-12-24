@@ -154,7 +154,7 @@ describe("SidebarNav", () => {
 
       expect(screen.getByRole("menuitem", { name: /Docs/ })).toHaveAttribute(
         "href",
-        "https://www.printstash.org/docs/",
+        "https://github.com/RafaelReyesCarmona/PrintStash-Slice/tree/main/docs",
       );
     });
   });

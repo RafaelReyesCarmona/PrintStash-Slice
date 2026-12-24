@@ -156,7 +156,7 @@ export function WorkspaceMenu({
       <div role="separator" className="mx-0.5 my-1 border-t border-border" />
       {userId !== null && <WorkspaceMcpMenu userId={userId} onNavigate={onNavigate} />}
       <a
-        href="https://www.printstash.org/docs/"
+        href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/tree/main/docs"
         role="menuitem"
         target="_blank"
         rel="noopener noreferrer"
@@ -165,7 +165,7 @@ export function WorkspaceMenu({
       >
         <ExternalLink className="h-4 w-4 text-muted-foreground" strokeWidth={1.6} aria-hidden />
         <span className="flex-1">{uiText("Docs")}</span>
-        <small className="text-xs text-muted-foreground">{uiText("printstash.org")}</small>
+        <small className="text-xs text-muted-foreground">{uiText("GitHub")}</small>
       </a>
       {mobile && (
         <button

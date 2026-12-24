@@ -264,7 +264,7 @@ describe("production extension capture against a real backend", () => {
     expect(revoked.status).toBe(204);
     await expect(captureRichFiles(captureRequest)).rejects.toMatchObject({
       name: "CaptureAuthenticationError",
-      message: "The PrintStash connection expired. Reconnect and try again.",
+      message: "The PrintStash Slice connection expired. Reconnect and try again.",
     });
     const afterRevocation = await readJson<Array<{ id: number; state: string }>>(
       await fetch(`${vault}/api/v1/inbox?include_completed=true`, {

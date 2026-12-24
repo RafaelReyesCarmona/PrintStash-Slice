@@ -36,7 +36,7 @@ function stalledFailure(direction: "download" | "upload", cause: unknown): Captu
     direction === "download" ? "capture_download_stalled" : "capture_vault_slot_upload_stalled",
     direction === "download"
       ? "The download stopped receiving data. Import again to continue; files already sent are kept."
-      : "The upload to PrintStash stopped making progress. Import again to continue; files already sent are kept.",
+      : "The upload to PrintStash Slice stopped making progress. Import again to continue; files already sent are kept.",
     "retry",
     { providerCode: "timeout", cause },
   );
@@ -81,7 +81,7 @@ function sessionReceipt(value: unknown): CaptureSession {
     !Array.isArray(value.slots)
   )
     throw new CaptureRecoveryError(
-      "PrintStash returned an invalid capture recovery receipt. No files were transferred.",
+      "PrintStash Slice returned an invalid capture recovery receipt. No files were transferred.",
     );
   const slots: CaptureSession["slots"] = [];
   for (const slot of value.slots) {
@@ -93,7 +93,7 @@ function sessionReceipt(value: unknown): CaptureSession {
       !Number.isSafeInteger(slot.size_bytes) ||
       slot.size_bytes <= 0
     )
-      throw new CaptureRecoveryError("PrintStash returned an invalid capture slot receipt.");
+      throw new CaptureRecoveryError("PrintStash Slice returned an invalid capture slot receipt.");
     let cover: CaptureSession["slots"][number]["cover"];
     if (slot.source_file_id === null) {
       if (
@@ -105,7 +105,7 @@ function sessionReceipt(value: unknown): CaptureSession {
         typeof slot.sha256 !== "string" ||
         !/^[a-f0-9]{64}$/.test(slot.sha256)
       )
-        throw new CaptureRecoveryError("PrintStash returned an invalid cover receipt.");
+        throw new CaptureRecoveryError("PrintStash Slice returned an invalid cover receipt.");
       cover = {
         id: slot.id,
         filename: slot.filename,
@@ -122,7 +122,7 @@ function sessionReceipt(value: unknown): CaptureSession {
         slot.image_position >= 64 ||
         slots.some((existing) => existing.imagePosition === slot.image_position))
     )
-      throw new CaptureRecoveryError("PrintStash returned an invalid gallery position.");
+      throw new CaptureRecoveryError("PrintStash Slice returned an invalid gallery position.");
     slots.push({
       ...(cover ? { cover } : {}),
       ...(Number.isSafeInteger(slot.image_position) && slot.image_position >= 0
@@ -288,7 +288,7 @@ export async function captureSequentialFiles(options: {
     });
   if (capability === null || capability.status === 404 || (capability.ok && !resumable)) {
     if (options.gallery?.length)
-      throw new CaptureRecoveryError("Update PrintStash to preserve the provider gallery.");
+      throw new CaptureRecoveryError("Update PrintStash Slice to preserve the provider gallery.");
     // Older servers retain their established transport and validation contract.
     const files: BrowserCaptureFile[] = [];
     for (const [index, candidate] of candidates.entries()) {
@@ -314,7 +314,7 @@ export async function captureSequentialFiles(options: {
   if (!capability.ok)
     throw await CaptureRecoveryError.from(
       capability,
-      `PrintStash readiness check failed (${capability.status}).`,
+      `PrintStash Slice readiness check failed (${capability.status}).`,
     );
   const supportsPreferences =
     typeof support === "object" &&
@@ -323,7 +323,7 @@ export async function captureSequentialFiles(options: {
     support.capture_preferences === true;
   if ((options.collectionId !== undefined || options.tags?.length) && !supportsPreferences)
     throw new CaptureRecoveryError(
-      "Update PrintStash to send collection and tag suggestions, or choose them in Pending Imports.",
+      "Update PrintStash Slice to send collection and tag suggestions, or choose them in Pending Imports.",
     );
   if (
     options.cover &&
@@ -335,7 +335,7 @@ export async function captureSequentialFiles(options: {
     )
   )
     throw new CaptureRecoveryError(
-      "Update PrintStash to include a recoverable cover, or add it after importing.",
+      "Update PrintStash Slice to include a recoverable cover, or add it after importing.",
     );
   if (
     options.cover &&
@@ -372,7 +372,7 @@ export async function captureSequentialFiles(options: {
       images.length > 64)
   )
     throw new CaptureRecoveryError(
-      "Gallery transfer needs a compatible PrintStash server and at most 64 selected images.",
+      "Gallery transfer needs a compatible PrintStash Slice server and at most 64 selected images.",
     );
   const supportsProfiles =
     typeof support === "object" &&
@@ -388,7 +388,7 @@ export async function captureSequentialFiles(options: {
       ? support.owner_user_id
       : undefined;
   if (typeof account !== "number" || !Number.isSafeInteger(account) || account <= 0)
-    throw new CaptureRecoveryError("PrintStash returned invalid capture capabilities.");
+    throw new CaptureRecoveryError("PrintStash Slice returned invalid capture capabilities.");
   // The account, not the credential, owns a recoverable capture: an API-key
   // connection signs in again each time the popup opens.
   const key = `capture-request:${await digest(new TextEncoder().encode(JSON.stringify([base, account, source.canonical_url, candidates.map((c) => c.id).sort(), ...(images ? [images.map((image) => [image.id, image.filename])] : [])])).buffer)}`;
@@ -430,7 +430,7 @@ export async function captureSequentialFiles(options: {
   if (!created.ok)
     throw await CaptureRecoveryError.from(
       created,
-      `PrintStash could not recover this capture (${created.status}). Reopen Pending Imports to inspect the previous capture.`,
+      `PrintStash Slice could not recover this capture (${created.status}). Reopen Pending Imports to inspect the previous capture.`,
     );
   const session = sessionReceipt(await created.json());
   if (["review", "importing", "completed"].includes(session.item.state)) {
@@ -453,11 +453,11 @@ export async function captureSequentialFiles(options: {
     )
   )
     throw new CaptureRecoveryError(
-      "PrintStash returned a gallery that does not match this selection.",
+      "PrintStash Slice returned a gallery that does not match this selection.",
     );
   const coverSlots = session.slots.filter((slot) => slot.cover && slot.imagePosition === undefined);
   if (coverSlots.length > 1)
-    throw new CaptureRecoveryError("PrintStash returned multiple cover receipts.");
+    throw new CaptureRecoveryError("PrintStash Slice returned multiple cover receipts.");
   const coverSlot = coverSlots[0];
   if (
     preparedCover &&
@@ -509,7 +509,7 @@ export async function captureSequentialFiles(options: {
       if (!declared.ok)
         throw await CaptureRecoveryError.from(
           declared,
-          `PrintStash could not reserve the next file (${declared.status}). Confirmed files remain available until staging expires.`,
+          `PrintStash Slice could not reserve the next file (${declared.status}). Confirmed files remain available until staging expires.`,
         );
       const slot: unknown = await declared.json();
       if (
@@ -530,7 +530,7 @@ export async function captureSequentialFiles(options: {
         slot.media_type !== upload.mediaType
       )
         throw new CaptureRecoveryError(
-          "PrintStash returned an invalid capture slot receipt. No bytes were sent to that slot.",
+          "PrintStash Slice returned an invalid capture slot receipt. No bytes were sent to that slot.",
         );
       progress(`Transferring ${index + 1}/${candidates.length}: ${candidate.filename}`);
       moved("upload", 0, null);

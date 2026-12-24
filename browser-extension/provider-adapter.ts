@@ -155,7 +155,7 @@ export function createProviderPage(options: {
       if (await browser.permissions.contains({ origins: [...origins] })) return;
       throw new CaptureFailure(
         "capture_permission_denied",
-        "PrintStash doesn't have access to this site's download host. Import again and allow access, or choose a downloaded file.",
+        "PrintStash Slice doesn't have access to this site's download host. Import again and allow access, or choose a downloaded file.",
         "attach_file",
         { providerCode: "cors_failure" },
       );

@@ -66,7 +66,7 @@ export class CaptureOperationOwner {
   ): CaptureOperation<Config> {
     if (this.current) throw new Error("A capture is already running.");
     if (!authorization)
-      throw new Error("The browser connection expired. Connect PrintStash again.");
+      throw new Error("The browser connection expired. Connect PrintStash Slice again.");
     const controller = new AbortController();
     const connection = Object.freeze({ ...config, vault: normalizeVault(config.vault) });
     this.current = controller;

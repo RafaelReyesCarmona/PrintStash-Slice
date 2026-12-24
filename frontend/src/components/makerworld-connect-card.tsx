@@ -9,7 +9,7 @@ import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Localized } from "@/components/ui/localized";
 
-const EXTENSION_URL = "https://github.com/xiao-villamor/PrintStash/tree/main/browser-extension";
+const EXTENSION_URL = "https://github.com/RafaelReyesCarmona/PrintStash-Slice/tree/main/browser-extension";
 
 export function MakerWorldConnectCard() {
   useUiLocale();
@@ -22,7 +22,7 @@ export function MakerWorldConnectCard() {
     <Localized>
       <SettingsCard
         title={uiText("MakerWorld browser import")}
-        description={uiText("Import authenticated models with the PrintStash browser extension")}
+        description={uiText("Import authenticated models with the PrintStash Slice browser extension")}
         action={
           <>
             <Button asChild variant="ghost" size="sm">
@@ -55,7 +55,7 @@ export function MakerWorldConnectCard() {
           </ol>
           <p className="max-w-[80ch] text-muted-foreground">
             {uiText(
-              "PrintStash does not store your MakerWorld password, session token, or cookies. The extension downloads the selected package inside your signed-in browser and sends only the model file to Pending Imports.",
+              "PrintStash Slice does not store your MakerWorld password, session token, or cookies. The extension downloads the selected package inside your signed-in browser and sends only the model file to Pending Imports.",
             )}
           </p>
           <p className="text-sm text-muted-foreground">

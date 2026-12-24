@@ -70,7 +70,7 @@ declare const chrome: {
   tabs: { create(options: { url: string; active: boolean }): Promise<{ id?: number }> };
 };
 
-const EXTENSION_NAME = "PrintStash";
+const EXTENSION_NAME = "PrintStash Slice";
 const FIREFOX_ADDON_ID = "printstash-model-importer@printstash.local";
 
 describe("loaded extension", () => {
@@ -330,7 +330,7 @@ describe("loaded extension", () => {
       const state = await browser.execute((selector) => {
         const button = document.querySelector(selector)!;
         return {
-          hasHoverLabel: button.textContent?.includes("Import to PrintStash"),
+          hasHoverLabel: button.textContent?.includes("Import to PrintStash Slice"),
           visibleText: Array.from(button.children)
             .filter((child) => child.checkVisibility({ visibilityProperty: true }))
             .map((child) => child.textContent)
@@ -343,7 +343,7 @@ describe("loaded extension", () => {
         hasHoverLabel: false,
         visibleText: label,
         tooltip: null,
-        accessibleName: "Import to PrintStash",
+        accessibleName: "Import to PrintStash Slice",
       });
     }
     await browser.$("#tab-capture").click();
@@ -363,7 +363,7 @@ describe("loaded extension", () => {
     await browser.switchToWindow(handle);
 
     assert.match(await browser.getUrl(), /^(?:chrome|moz)-extension:\/\/[^/]+\/help\.html$/);
-    assert.equal(await browser.$("h1").getText(), "PrintStash");
+    assert.equal(await browser.$("h1").getText(), "PrintStash Slice");
     assert.equal(await browser.$("#privacy").getText(), "Privacy policy");
     assert.match(
       await browser.$("body").getText(),
@@ -481,7 +481,7 @@ describe("loaded extension", () => {
         await browser.keys("Enter");
         await browser.$("#capture").click();
         await browser.waitUntil(
-          async () => (await browser.$("#open-inbox").getText()) === "Open in PrintStash",
+          async () => (await browser.$("#open-inbox").getText()) === "Open in PrintStash Slice",
         );
         assert.deepEqual(
           writes.map(({ gallery }) => gallery.map(({ name }) => name)),
@@ -489,7 +489,8 @@ describe("loaded extension", () => {
         );
         await browser.url(popupUrl);
         await browser.waitUntil(
-          async () => (await browser.$("#status-title-text").getText()) === "Already in PrintStash",
+          async () =>
+            (await browser.$("#status-title-text").getText()) === "Already in PrintStash Slice",
         );
       } finally {
         await fixture.remove();
@@ -663,7 +664,7 @@ describe("loaded extension", () => {
         await browser.waitUntil(
           async () => (await browser.$("#status-title").getText()) === "Sent to Pending Imports",
         );
-        assert.equal(await browser.$("#open-inbox").getText(), "Review in PrintStash");
+        assert.equal(await browser.$("#open-inbox").getText(), "Review in PrintStash Slice");
         assert.equal(
           await browser.execute(() =>
             document.querySelector("#capture-preferences")?.checkVisibility(),

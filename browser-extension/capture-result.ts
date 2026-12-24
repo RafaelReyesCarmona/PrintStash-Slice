@@ -8,7 +8,7 @@ export function captureReviewUrl(vault: string, item: unknown): string {
     !Number.isSafeInteger(item.id) ||
     item.id <= 0
   ) {
-    throw new Error("PrintStash returned an invalid capture receipt.");
+    throw new Error("PrintStash Slice returned an invalid capture receipt.");
   }
   return `${vault.replace(/\/$/, "")}/inbox/${item.id}`;
 }

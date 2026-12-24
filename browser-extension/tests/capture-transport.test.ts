@@ -549,7 +549,7 @@ describe("rich capture authentication boundary", () => {
     const { outcome, requests } = attempt(stage, 401);
     await expect(outcome).rejects.toMatchObject({
       name: "CaptureAuthenticationError",
-      message: "The PrintStash connection expired. Reconnect and try again.",
+      message: "The PrintStash Slice connection expired. Reconnect and try again.",
     });
     expect(
       requests.filter((request) => request.method !== "DELETE").map((request) => request.method),
@@ -565,7 +565,7 @@ describe("rich capture authentication boundary", () => {
   it.each(stages)("keeps rich capture permission failures scoped: %s", async (stage) => {
     await expect(attempt(stage, 403).outcome).rejects.toMatchObject({
       name: "Error",
-      message: "This PrintStash user does not have import permission.",
+      message: "This PrintStash Slice user does not have import permission.",
       diagnosticCode: "insufficient_scope",
     });
   });
@@ -593,7 +593,7 @@ describe("capture acknowledgement ownership", () => {
     size_bytes: 1,
     sha256: "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
   };
-  const invalidSlots = "PrintStash returned invalid capture upload slots.";
+  const invalidSlots = "PrintStash Slice returned invalid capture upload slots.";
 
   function captureWithAcknowledgement(
     acknowledgement: Response | Promise<Response>,

@@ -401,7 +401,7 @@ describe("recoverable capture options", () => {
           },
           fetchImpl: async () => Response.json({ resumable_slots: true, owner_user_id: 7 }),
         }),
-      ).rejects.toThrow("Update PrintStash");
+      ).rejects.toThrow("Update PrintStash Slice");
     },
   );
 });

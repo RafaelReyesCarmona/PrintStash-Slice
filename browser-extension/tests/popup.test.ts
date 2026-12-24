@@ -432,7 +432,9 @@ describe("popup browser adapters", () => {
     });
 
     button("#capture").click();
-    await vi.waitFor(() => expect(button("#open-inbox").textContent).toBe("Open in PrintStash"));
+    await vi.waitFor(() =>
+      expect(button("#open-inbox").textContent).toBe("Open in PrintStash Slice"),
+    );
 
     expect(writes).toEqual([expect.objectContaining({ url, on_ready: "import" })]);
     expect(element("#status-title-text").textContent).toBe("Imported to Brackets");
@@ -455,7 +457,7 @@ describe("popup browser adapters", () => {
     });
     await import("../popup.ts");
     await vi.waitFor(() =>
-      expect(element("#status-title-text").textContent).toBe("Already in PrintStash"),
+      expect(element("#status-title-text").textContent).toBe("Already in PrintStash Slice"),
     );
 
     expect(button("#capture").hidden).toBe(true);
@@ -653,7 +655,7 @@ describe("popup browser adapters", () => {
       expect(fakeBrowser.permissions.remove).not.toHaveBeenCalled();
     });
 
-    it("drops access to an address that is not a PrintStash server", async () => {
+    it("drops access to an address that is not a PrintStash Slice server", async () => {
       vi.stubGlobal(
         "fetch",
         vi.fn(async () => response({ status: "ok", name: "Router" })),
@@ -743,7 +745,7 @@ describe("popup browser adapters", () => {
       expect(element("#connection-title").textContent).toBe("Connected");
     });
 
-    it("offers the sign-in page when a proxy answers instead of PrintStash", async () => {
+    it("offers the sign-in page when a proxy answers instead of PrintStash Slice", async () => {
       vi.stubGlobal(
         "fetch",
         vi.fn(async () => new Response("<html>Sign in</html>", { status: 401 })),
@@ -902,7 +904,7 @@ describe("popup browser adapters", () => {
 
     await vi.waitFor(() =>
       expect(element("#connection-detail").textContent).toBe(
-        "Connect a PrintStash server to start importing.",
+        "Connect a PrintStash Slice server to start importing.",
       ),
     );
   });
@@ -988,7 +990,7 @@ describe("popup browser adapters", () => {
       expect(element("#connection-title").textContent).toBe("Connection problem"),
     );
     expect(element("#connection-detail").textContent).toBe(
-      "Reconnect PrintStash to continue importing.",
+      "Reconnect PrintStash Slice to continue importing.",
     );
     expect(element("#connection-panel").hidden).toBe(false);
     expect(button("#capture").disabled).toBe(true);
@@ -1025,7 +1027,7 @@ describe("popup browser adapters", () => {
 
     await vi.waitFor(() =>
       expect(element("#connection-feedback").textContent).toBe(
-        "Permission to contact this PrintStash server was not granted.",
+        "Permission to contact this PrintStash Slice server was not granted.",
       ),
     );
   });
@@ -1187,7 +1189,12 @@ describe("popup browser adapters", () => {
 
   it.each([
     { label: "setup", state: "disconnected", stored: {}, action: "Pair browser" },
-    { label: "capture", state: "connected", stored: pairedDevice, action: "Send to PrintStash" },
+    {
+      label: "capture",
+      state: "connected",
+      stored: pairedDevice,
+      action: "Send to PrintStash Slice",
+    },
   ])("shows a single primary action during $label", async ({ state, stored, action }) => {
     await fakeBrowser.storage.local.set(stored);
     vi.stubGlobal("fetch", async () => readyVault());
@@ -1228,7 +1235,7 @@ describe("popup browser adapters", () => {
       expect(element("#page-host").hidden).toBe(false);
     });
 
-    it("offers manual attachment when PrintStash refuses a private direct URL", async () => {
+    it("offers manual attachment when PrintStash Slice refuses a private direct URL", async () => {
       const privateUrl = "http://192.168.1.42/part.stl";
       fakeBrowser.tabs.query = vi.fn().mockResolvedValue([{ url: privateUrl }]);
       const uploads: FormData[] = [];
@@ -1246,7 +1253,7 @@ describe("popup browser adapters", () => {
       button("#capture").click();
       await vi.waitFor(() => expect(element("#manual-file-panel").hidden).toBe(false));
       expect(element("#status-message").textContent).toBe(
-        "PrintStash can't download from local or private addresses. Download the file and attach it instead.",
+        "PrintStash Slice can't download from local or private addresses. Download the file and attach it instead.",
       );
       expect(element("#status-code").textContent).toBe("url_target_not_public");
 
@@ -1280,7 +1287,7 @@ describe("popup browser adapters", () => {
       ).toBe("Sent to Pending Imports");
       expect(element("#status-message").hidden).toBe(true);
       const review = button("#open-inbox");
-      expect(review.textContent).toBe("Review in PrintStash");
+      expect(review.textContent).toBe("Review in PrintStash Slice");
       expect(element("#import-panel").hidden).toBe(true);
       expect(button("#capture").hidden).toBe(true);
       expect(document.activeElement).toBe(review);
@@ -2580,7 +2587,7 @@ describe("popup browser adapters", () => {
         await settle();
         expect(element("#connection-title").textContent).toBe("Connection problem");
         expect(element("#connection-detail").textContent).toBe(
-          "Reconnect PrintStash to continue importing.",
+          "Reconnect PrintStash Slice to continue importing.",
         );
         expect(element("#connection-panel").hidden).toBe(false);
         expect(button("#capture").disabled).toBe(true);
@@ -2645,7 +2652,7 @@ describe("popup browser adapters", () => {
       await settle();
       expect(element("#connection-title").textContent).toBe("Connection problem");
       expect(element("#connection-detail").textContent).toBe(
-        "Reconnect PrintStash to continue importing.",
+        "Reconnect PrintStash Slice to continue importing.",
       );
       expect(button("#capture").disabled).toBe(true);
       expect(await fakeBrowser.storage.local.get()).toEqual(stored);
@@ -3490,7 +3497,9 @@ describe("popup browser adapters", () => {
     }
 
     button("#capture").click();
-    await vi.waitFor(() => expect(button("#open-inbox").textContent).toBe("Open in PrintStash"));
+    await vi.waitFor(() =>
+      expect(button("#open-inbox").textContent).toBe("Open in PrintStash Slice"),
+    );
     expect(requests.map((body) => JSON.parse(body))).toEqual([
       expect.objectContaining({
         on_ready: "import",
@@ -3503,7 +3512,7 @@ describe("popup browser adapters", () => {
     if (!expected.length) expect(JSON.parse(requests[0])).not.toHaveProperty("gallery");
   });
 
-  it("hides the transfer bar once the files have arrived and PrintStash imports them", async () => {
+  it("hides the transfer bar once the files have arrived and PrintStash Slice imports them", async () => {
     await fakeBrowser.storage.local.set(pairedDevice);
     fakeBrowser.tabs.query = vi.fn().mockResolvedValue([
       {
@@ -3581,7 +3590,7 @@ describe("popup browser adapters", () => {
     button("#capture").click();
 
     await vi.waitFor(() =>
-      expect(element("#status").textContent).toContain("Importing into PrintStash…"),
+      expect(element("#status").textContent).toContain("Importing into PrintStash Slice…"),
     );
     expect(element("#transfer-progress").hidden).toBe(true);
     expect(element("#transfer-bar").getAttribute("aria-valuenow")).toBe("0");
@@ -3589,7 +3598,9 @@ describe("popup browser adapters", () => {
     importing.resolve(
       response({ state: "completed", completion: "complete", resulting_model_id: 91 }),
     );
-    await vi.waitFor(() => expect(button("#open-inbox").textContent).toBe("Open in PrintStash"));
+    await vi.waitFor(() =>
+      expect(button("#open-inbox").textContent).toBe("Open in PrintStash Slice"),
+    );
     expect(element("#transfer-progress").hidden).toBe(true);
   });
 
@@ -4081,7 +4092,7 @@ describe("popup browser adapters", () => {
     expect(element("#manual-file-panel").hidden).toBe(false);
     expect(element("#import-hint").textContent).toBe("Automatic download was unavailable.");
     expect(element("#status").textContent).toContain(
-      "Thingiverse returned file information PrintStash could not safely use",
+      "Thingiverse returned file information PrintStash Slice could not safely use",
     );
     expect(element("#status-code").textContent).toContain(
       "thingiverse_links_failed · contract_changed",
@@ -4399,7 +4410,7 @@ describe("popup browser adapters", () => {
       if (stage === "printables_metadata") expect(metadataSignal?.aborted).toBe(true);
       expect(element("#manual-file-panel").hidden).toBe(true);
       expect(element("#candidate-panel").hidden).toBe(true);
-      expect(button("#capture").textContent).toBe("Send to PrintStash");
+      expect(button("#capture").textContent).toBe("Send to PrintStash Slice");
       expect(element("#status").textContent).toContain("Connection verified");
       expect(fetchImpl.mock.calls.some(([input]) => String(input).includes("/inbox"))).toBe(false);
     },

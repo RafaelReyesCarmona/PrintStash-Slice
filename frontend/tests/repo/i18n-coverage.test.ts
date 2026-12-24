@@ -14,6 +14,8 @@ const TECHNICAL = new Set([
   "PLA",
   "PrintStash",
   "PrintStash ·",
+  "PrintStash Slice",
+  "Slice",
   "GCODE",
   "GCode",
   "G-code",

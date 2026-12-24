@@ -70,7 +70,7 @@ export function workerVaultNetwork(createWorker: () => VaultWorker): VaultNetwor
       const workerError = () => {
         worker = undefined;
         cleanup();
-        reject(new Error("The PrintStash network worker failed."));
+        reject(new Error("The PrintStash Slice network worker failed."));
       };
       port1.onmessage = ({ data }: MessageEvent<VaultWorkerReply>) => {
         if (data.type === "progress") {

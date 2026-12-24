@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PrintStash</title>
+    <title>PrintStash Slice</title>
   </head>
   <body class="popup">
     <header class="header">
       <img class="brand-mark" src="/icon.svg" alt="" width="24" height="24" />
       <div class="brand-copy">
-        <p class="brand-name">PrintStash</p>
+        <p class="brand-name">PrintStash Slice</p>
         <p id="connection-host" class="connection-host" hidden></p>
       </div>
       <section
@@ -25,7 +25,7 @@
       <button id="edit-connection" class="text-button" type="button" hidden>Edit</button>
     </header>
     <main>
-      <div class="popup-tabs" role="tablist" aria-label="PrintStash">
+      <div class="popup-tabs" role="tablist" aria-label="PrintStash Slice">
         <button
           id="tab-capture"
           role="tab"
@@ -198,9 +198,13 @@
             </div>
             <p id="transfer-bytes" class="transfer-bytes"></p>
           </div>
-          <button id="capture" class="primary" type="button" disabled>Send to PrintStash</button>
+          <button id="capture" class="primary" type="button" disabled>
+            Send to PrintStash Slice
+          </button>
           <button id="cancel-import" class="text-button" type="button" hidden>Cancel import</button>
-          <button id="open-inbox" class="primary" type="button" hidden>Review in PrintStash</button>
+          <button id="open-inbox" class="primary" type="button" hidden>
+            Review in PrintStash Slice
+          </button>
           <button id="import-again" class="text-button" type="button" hidden>Import again</button>
         </div>
       </section>
@@ -255,7 +259,7 @@
           >
             <div class="section-heading">
               <div>
-                <h1 id="connection-label">Connect to PrintStash</h1>
+                <h1 id="connection-label">Connect to PrintStash Slice</h1>
                 <p class="section-description">
                   Connect this browser to send models to your server.
                 </p>
@@ -314,12 +318,12 @@
                     type="password"
                     autocomplete="one-time-code"
                     spellcheck="false"
-                    placeholder="Code from PrintStash"
+                    placeholder="Code from PrintStash Slice"
                     aria-describedby="pairing-hint"
                   />
                 </label>
                 <ol id="pairing-hint" class="section-description">
-                  <li>In PrintStash, go to Settings → Imports.</li>
+                  <li>In PrintStash Slice, go to Settings → Imports.</li>
                   <li>Create a pairing code. It expires in 5 min.</li>
                 </ol>
               </div>
@@ -346,7 +350,7 @@
                 </label>
               </div>
               <button id="open-api-settings" class="text-button" type="button">
-                Open PrintStash settings
+                Open PrintStash Slice settings
               </button>
               <label>
                 Browser name
@@ -432,7 +436,7 @@
             <label class="launcher-switch settings-row">
               <span class="row-text"
                 >Show on supported sites<span class="row-hint"
-                  >Opens PrintStash from a model page.</span
+                  >Opens PrintStash Slice from a model page.</span
                 ></span
               >
               <input

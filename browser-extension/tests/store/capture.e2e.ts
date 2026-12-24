@@ -168,7 +168,7 @@ interface PendingImport {
   };
 }
 
-describe("Chrome Web Store ZIP against a published PrintStash server", () => {
+describe("Chrome Web Store ZIP against a published PrintStash Slice server", () => {
   let vault: string;
   let popup: string;
   let headers: { Authorization: string };
@@ -497,7 +497,7 @@ describe("Chrome Web Store ZIP against a published PrintStash server", () => {
           () =>
             document
               .querySelector("#connection-detail")
-              ?.textContent?.includes("Reconnect PrintStash") === true,
+              ?.textContent?.includes("Reconnect PrintStash Slice") === true,
         ),
       );
       assert.deepEqual(await savedFor("1237"), []);

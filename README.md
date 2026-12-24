@@ -196,6 +196,13 @@ ocho líneas del script se muestra como descripción. Para añadir los tuyos, mo
 > Al cambiar `ORCA_SCRIPTS_DIR` dejas de ver los scripts incluidos (StepWeave + BrickLayers) salvo que los copies
 > a tu carpeta.
 
+## Extensión de navegador
+
+La extensión **PrintStash Slice** (carpeta [`browser-extension/`](browser-extension)) envía modelos de
+MakerWorld, Printables, Thingiverse y otras fuentes a *Importaciones pendientes*. Consulta
+[`browser-extension/INSTALL.md`](browser-extension/INSTALL.md) para instalarla, actualizarla y
+publicarla en Chrome Web Store, y la [política de privacidad](https://rafaelreyescarmona.github.io/PrintStash-Slice/extension-privacy.html).
+
 ## Documentación
 
 - Este fork: la [web del proyecto](https://rafaelreyescarmona.github.io/PrintStash-Slice/) y esta página.

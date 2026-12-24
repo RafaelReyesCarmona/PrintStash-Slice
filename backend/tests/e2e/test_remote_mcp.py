@@ -476,7 +476,7 @@ class TestRemoteMcp:
         assert response.status_code == 200, response.text
         instructions = response.json()["result"]["instructions"]
         assert (
-            "https://github.com/xiao-villamor/PrintStash/blob/main/docs/mcp.md"
+            "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/mcp.md"
             in instructions
         )
         assert "preview_batch_change" in instructions
@@ -506,7 +506,7 @@ class TestRemoteMcp:
 
         assert response.status_code == 200, response.text
         assert (
-            "https://github.com/xiao-villamor/PrintStash/blob/main/docs/mcp.md"
+            "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/docs/mcp.md"
             in response.json()["result"]["instructions"]
         )
 

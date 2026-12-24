@@ -1255,6 +1255,42 @@ class TestListLocalBackups:
         assert backup_catalogue.list_backup_sources() == []
         assert cache.exists()
 
+    def test_unowned_archive_with_telemetry_ledger_is_adopted(
+        self, backup_env: BackupEnv, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # A restore replaces the ledger, so an archive taken afterwards is
+        # unowned. It carries the optional telemetry member the manifest declares.
+        import app.modules.analytics.telemetry_archive as telemetry_archive
+
+        def export_empty_ledger(path: Path) -> dict[str, int | str]:
+            path.write_bytes(b"")
+            return {"size": 0, "sha256": hashlib.sha256(b"").hexdigest(), "rows": 0}
+
+        monkeypatch.setattr(telemetry_archive, "export_ledger", export_empty_ledger)
+        seed_model_with_blob(backup_env, name="Telemetry adopt", content=b"bytes")
+        meta = backup_creation.create_backup()
+        archive = Path(meta.path)
+        with tarfile.open(archive, "r:gz") as tar:
+            assert telemetry_archive.ARTIFACT in tar.getnames()
+        with backup_env.new_session() as session:
+            session.delete(
+                session.exec(
+                    select(OwnedStorageObject).where(
+                        OwnedStorageObject.key == str(archive),
+                        OwnedStorageObject.object_kind == "backup",
+                    )
+                ).one()
+            )
+            session.commit()
+
+        assert [
+            c["filename"] for c in backup_adoption.discover_unowned_local_backups()
+        ] == [archive.name]
+        adopted = backup_adoption.adopt_local_backup(archive.name)
+
+        assert adopted.id == meta.id
+        assert [b.id for b in backup_catalogue.list_backups()] == [meta.id]
+
     def test_unowned_discovery_returns_only_valid_adoption_candidates(
         self, backup_env: BackupEnv
     ) -> None:

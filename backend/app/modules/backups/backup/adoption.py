@@ -77,7 +77,13 @@ def _validate_archive_for_adoption(archive_path: Path) -> _contracts_module.Back
         manifest, entries = _archive_format_module._restore_manifest_entries(tar)
         declared = set(entries)
         regular = {member.name for member in members if member.isfile()}
-        if regular != {"manifest.json", "db.sqlite3", *declared}:
+        expected = {"manifest.json", "db.sqlite3", *declared}
+        # The analytics ledger is the one optional member outside ``files``;
+        # restore and verification accept it, so adoption must too.
+        telemetry = _archive_format_module._telemetry_member(tar, manifest)
+        if telemetry is not None:
+            expected.add(telemetry[0].name)
+        if regular != expected:
             raise RuntimeError("backup_manifest_invalid")
         if manifest.get("file_count") is not None and manifest.get("file_count") != len(
             entries

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import hmac
 import math
 import time
@@ -55,6 +57,7 @@ from app.modules.printing.camera_media.capture import CameraCapture
 from app.modules.sources.root_binding import ExternalRootBindingError
 from app.modules.storage.access_errors import StorageAccessError
 
+from app.modules.slicer import staging as slicer_staging
 from app.modules.slicer.router import router as slicer_router
 
 logger = get_logger(__name__)
@@ -67,12 +70,19 @@ def _metric_enum_value(value: object) -> str:
 
 @asynccontextmanager
 async def app_lifespan(application: FastAPI):
-    async with lifespan(application):
-        if remote_mcp is None:
-            yield
-        else:
-            async with remote_mcp.router.lifespan_context(remote_mcp):
+    # Barrido periódico de G-code laminados que nunca se adjuntaron.
+    slicer_janitor = asyncio.create_task(slicer_staging.run_janitor())
+    try:
+        async with lifespan(application):
+            if remote_mcp is None:
                 yield
+            else:
+                async with remote_mcp.router.lifespan_context(remote_mcp):
+                    yield
+    finally:
+        slicer_janitor.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await slicer_janitor
 
 
 app = FastAPI(

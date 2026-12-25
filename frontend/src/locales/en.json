@@ -5164,7 +5164,7 @@
   "3D rendering": "3D rendering",
   "Choose how 3D models are rendered in this browser.": "Choose how 3D models are rendered in this browser.",
   "gpu.server.title": "Server GPU",
-  "gpu.server.description": "Whether PrintStash's server can reach a GPU for rendering and AI features.",
+  "gpu.server.description": "Whether PrintStash Slice's server can reach a GPU for rendering and AI features.",
   "gpu.server.refresh": "Check again",
   "gpu.server.loading": "Checking the server's GPU…",
   "gpu.server.failed": "Could not read the server's GPU status.",

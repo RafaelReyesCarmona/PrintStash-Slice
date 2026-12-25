@@ -5115,7 +5115,7 @@
   "3D rendering": "3Dレンダリング",
   "Choose how 3D models are rendered in this browser.": "このブラウザーでの3Dモデルの描画方法を選択します。",
   "gpu.server.title": "サーバーGPU",
-  "gpu.server.description": "PrintStashサーバーがレンダリング機能やAI機能にGPUを利用できるかどうかを示します。",
+  "gpu.server.description": "PrintStash Sliceサーバーがレンダリング機能やAI機能にGPUを利用できるかどうかを示します。",
   "gpu.server.refresh": "再確認",
   "gpu.server.loading": "サーバーのGPUを確認しています…",
   "gpu.server.failed": "サーバーのGPU状態を読み取れませんでした。",

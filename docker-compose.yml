@@ -24,7 +24,9 @@ services:
       VAULT_MESH_MAX_LOAD_MB: "4096"
       # Aumenta el límite total al descomprimir archivos TAR/ZIP (en MB)
       VAULT_MAX_ARCHIVE_UNCOMPRESSED_MB: "10240"
-      
+      SLICER_STAGING_TTL_MINUTES: ${SLICER_STAGING_TTL_MINUTES:-360}
+      SLICER_MAX_CONCURRENT: ${SLICER_MAX_CONCURRENT:-2}
+
     volumes:
       - printstash:/data
     depends_on:
@@ -33,6 +35,9 @@ services:
   orca-worker:
     image: ghcr.io/rafaelreyescarmona/orca-worker:latest
     restart: unless-stopped
+    environment:
+      ORCA_MAX_CONCURRENT_JOBS: ${ORCA_MAX_CONCURRENT_JOBS:-2}
+      ORCA_SLICE_TIMEOUT_S: ${ORCA_SLICE_TIMEOUT_S:-590}
     volumes:
       - printstash:/data
 

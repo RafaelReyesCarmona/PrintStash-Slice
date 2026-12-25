@@ -17,8 +17,8 @@
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#"><img src="assets/favicon.png" alt="" width="34" height="34"> PrintStash Slice</a>
   <nav class="main" aria-label="Principal">
-    <a href="#laminar">Laminar</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a>
-    <a href="#instalar">Instalar</a><a href="#faq">Preguntas</a><a href="#creditos">Créditos</a>
+    <a href="#laminar">Laminar</a><a href="#demostracion">Demostración</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a>
+    <a href="#instalar">Instalar</a><a href="#actualizar">Actualizar</a><a href="#faq">Preguntas</a><a href="#creditos">Créditos</a>
   </nav>
   <a class="btn primary" href="#instalar">Instalar</a>
 </div></header>
@@ -65,10 +65,28 @@
       <li><strong>Volver a laminar</strong> o <strong>Adjuntar a ficha del modelo</strong> en un clic.</li>
     </ul>
   </div>
-  <figure class="shot"><img src="assets/orcaslicer-web.png" alt="Panel OrcaSlicer Web con ajustes de velocidad y vista previa del G-code de un Benchy" width="1828" height="796" loading="lazy"><figcaption>OrcaSlicer Web — Laminado y ajuste fino, con vista previa del G-code.</figcaption></figure>
+  <figure class="shot"><img src="assets/laminado.jpg" alt="Panel OrcaSlicer Web con los ajustes de calidad y la vista previa del G-code de un Benchy" width="1600" height="900" loading="lazy"><figcaption>OrcaSlicer Web — Laminado y ajuste fino, con vista previa del G-code.</figcaption></figure>
 </div></section>
 
-<section class="alt" id="stepweave"><div class="wrap split rev">
+<section class="alt" id="demostracion"><div class="wrap">
+  <span class="pill">Demostración</span>
+  <h2>Así se ve, paso a paso.</h2>
+  <p class="sub">Capturas del flujo completo con un Benchy en PrintStash Slice, y grabaciones de la vista previa del G-code.</p>
+  <div class="grid shots">
+    <figure class="shot"><img src="assets/ficha-pieza.jpg" alt="Ficha de un modelo con su archivo fuente 3MF y el botón Abrir en el laminador" width="1600" height="900" loading="lazy"><figcaption><strong>1.</strong> En la pestaña Archivos de la ficha, <em>Abrir en el laminador</em>.</figcaption></figure>
+    <figure class="shot"><img src="assets/menu-laminar.jpg" alt="Menú con OrcaSlicer preferido, OrcaSlicer Web y descarga del archivo original" width="1600" height="900" loading="lazy"><figcaption><strong>2.</strong> Elige <em>OrcaSlicer Web</em> en el menú.</figcaption></figure>
+    <figure class="shot"><img src="assets/laminado.jpg" alt="Panel de laminado con perfiles de impresora, filamento y proceso, ajustes y vista previa del G-code" width="1600" height="900" loading="lazy"><figcaption><strong>3.</strong> Elige perfiles, ajusta, lamina y revisa por capas. <em>Volver a laminar</em> o <em>Adjuntar a ficha del modelo</em>.</figcaption></figure>
+    <figure class="shot"><img src="assets/laminado-incorporado.jpg" alt="El G-code laminado como revisión del modelo, con control de capas y leyenda de características" width="1600" height="900" loading="lazy"><figcaption><strong>4.</strong> El G-code queda como revisión del modelo, con vista previa por capas.</figcaption></figure>
+  </div>
+  <h3 style="margin-top:44px">Vídeos</h3>
+  <div class="grid videos">
+    <figure class="shot"><video controls preload="none" playsinline poster="assets/video/01-vista-general-gcode.jpg" width="1280" height="720"><source src="assets/video/01-vista-general-gcode.mp4" type="video/mp4"></video><figcaption><strong>Vista general del G-code</strong>: orbitar, recorrer las capas y ver las características.</figcaption></figure>
+    <figure class="shot"><video controls preload="none" playsinline poster="assets/video/02-generacion-bricklayers.jpg" width="1280" height="720"><source src="assets/video/02-generacion-bricklayers.mp4" type="video/mp4"></video><figcaption><strong>Generación con BrickLayers</strong>: recorrido por capas del G-code generado.</figcaption></figure>
+    <figure class="shot"><video controls preload="none" playsinline poster="assets/video/03-generacion-stepweave.jpg" width="1280" height="720"><source src="assets/video/03-generacion-stepweave.mp4" type="video/mp4"></video><figcaption><strong>Generación con StepWeave</strong>: recorrido por capas del G-code generado.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="stepweave"><div class="wrap split rev">
   <figure class="shot"><img src="assets/stepweave-bricklayers.png" alt="Opciones de StepWeave on BrickLayers: capa de inicio, multiplicador de extrusión y protección de puentes" width="936" height="792" loading="lazy"><figcaption>Pestaña StepWeave: configuración guardada en el servidor.</figcaption></figure>
   <div class="copy">
     <span class="pill">Post-proceso</span>
@@ -83,12 +101,12 @@
   </div>
 </div></section>
 
-<section id="externo"><div class="wrap">
+<section class="alt" id="externo"><div class="wrap">
   <span class="pill">Personalización</span>
   <h2>Usa tu laminador, o personaliza el motor.</h2>
   <p class="sub">El laminado integrado es opcional. Hay tres niveles de configuración.</p>
   <div class="split" style="margin-bottom:36px">
-    <figure class="shot"><img src="assets/slicer-menu.png" alt="Menú Abrir en el laminador con OrcaSlicer preferido, OrcaSlicer Web y descarga del archivo original" width="1855" height="835" loading="lazy"><figcaption>Menú «Abrir en el laminador»: preferido, OrcaSlicer Web y detección.</figcaption></figure>
+    <figure class="shot"><img src="assets/menu-laminar.jpg" alt="Menú Abrir en el laminador con OrcaSlicer preferido, OrcaSlicer Web y descarga del archivo original" width="1600" height="900" loading="lazy"><figcaption>Menú «Abrir en el laminador»: preferido, OrcaSlicer Web y detección.</figcaption></figure>
     <div class="grid" style="grid-template-columns:1fr">
       <div class="card"><h3>1 · Laminador de escritorio</h3><p>OrcaSlicer, Bambu Studio o PrusaSlicer por protocolo de URL. Elige un preferido, vuelve a detectar y, en Windows, indica la ruta del <code>.exe</code> y descarga el <code>.reg</code> de registro.</p></div>
       <div class="card"><h3>2 · Otro motor de laminado</h3><p>La variable <code>ORCA_WORKER_URL</code> apunta a la instancia del worker que quieras. Debe compartir el volumen <code>/data</code> con PrintStash.</p></div>
@@ -104,7 +122,7 @@
   <div class="callout"><strong>Seguridad.</strong> Los scripts se ejecutan con los permisos del contenedor del worker: añade solo los que hayas revisado.</div>
 </div></section>
 
-<section class="alt" id="instalar"><div class="wrap">
+<section id="instalar"><div class="wrap">
   <span class="pill">Producción</span>
   <h2>Se ejecuta en tu propio hardware.</h2>
   <p class="sub">La forma recomendada es la imagen Docker generada con el <code>docker-compose.yml</code> del repositorio. Necesitas Docker con el plugin Compose en un equipo x86-64.</p>
@@ -120,9 +138,21 @@ docker compose up -d</code></pre>
     </tbody>
   </table></div>
   <div class="callout"><strong>Antes de exponerlo.</strong> La primera cuenta registrada es la administradora. Además, el worker no tiene autenticación: elimina su <code>ports:</code> o limítalo a <code>127.0.0.1:8001:8001</code>, porque PrintStash lo alcanza por la red interna de Docker. <code>latest</code> sigue a <code>main</code>; para una instalación estable fija el <em>digest</em> de la imagen.</div>
+
+  <div id="actualizar">
+  <h3 style="margin-top:40px">Mantén las imágenes actualizadas</h3>
+  <div class="callout warn"><strong>El proyecto está en constante actualización.</strong> Se corrigen errores y se añaden funciones con frecuencia, y las imágenes <code>latest</code> se reconstruyen en cada cambio. Actualiza las imágenes Docker con regularidad, siempre <strong>las dos a la vez</strong> (<code>printstash</code> y <code>orca-worker</code>), porque comparten el volumen y el formato del laminado. Tus datos viven en el volumen <code>printstash</code>: actualizar las imágenes no los borra.</div>
+  <p><strong>Antes:</strong> haz una copia de seguridad en <em>Ajustes → Copias de seguridad</em> y guárdala fuera del servidor. Al arrancar, la base de datos se actualiza al último esquema, y volver a una imagen antigua puede no funcionar: para retroceder, restaura la copia.</p>
+<pre><code>docker compose pull        # descarga las imágenes nuevas
+docker compose up -d       # recrea los contenedores que han cambiado
+docker image prune -f      # borra las imágenes antiguas sin uso
+
+docker compose ps          # comprueba que todo ha arrancado</code></pre>
+  <p class="fine" style="margin-top:0">Ejecuta los comandos en la carpeta de tu <code>docker-compose.yml</code> (sirven en Linux y en PowerShell) y fuerza la recarga del navegador con Ctrl+F5, porque la aplicación puede mostrar la versión anterior desde su caché. Si usas ficheros adicionales (por ejemplo el de GPU) repite los <code>-f</code>; si fijaste un <em>digest</em>, edítalo en tu Compose. Más detalles en el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#mantener-las-imágenes-actualizadas">README</a>.</p>
+  </div>
 </div></section>
 
-<section id="faq"><div class="wrap">
+<section class="alt" id="faq"><div class="wrap">
   <h2>Preguntas frecuentes</h2>
   <details><summary>¿Qué diferencia hay con PrintStash?</summary><p>Todo lo del proyecto original se mantiene. Este fork añade OrcaSlicer Web, StepWeave + BrickLayers, perfiles propios y la configuración de laminadores externos.</p></details>
   <details><summary>¿Funciona en Raspberry Pi o en ARM?</summary><p>No por ahora: el motor de OrcaSlicer y el módulo de StepWeave están compilados para x86-64.</p></details>
@@ -132,7 +162,7 @@ docker compose up -d</code></pre>
   <details><summary>¿Dónde está el resto de la documentación?</summary><p>En el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a> y, para biblioteca, impresoras y costes, en <a href="https://www.printstash.org/es/docs/">printstash.org</a>.</p></details>
 </div></section>
 
-<section class="alt" id="creditos"><div class="wrap">
+<section id="creditos"><div class="wrap">
   <h2>Créditos</h2>
   <p class="sub">Este proyecto no existiría sin el trabajo de otros.</p>
   <ul class="credits">
@@ -147,8 +177,8 @@ docker compose up -d</code></pre>
 
 <footer><div class="wrap fgrid">
   <div><strong style="color:var(--text)">PrintStash Slice</strong><br>Fork independiente de PrintStash con laminado OrcaSlicer. No afiliado al proyecto original.</div>
-  <div><h4>Producto</h4><a href="#laminar">Laminar</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a></div>
-  <div><h4>Instalación</h4><a href="#instalar">Docker</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md">Extensión de navegador</a><a href="extension-privacy.html">Privacidad de la extensión</a></div>
+  <div><h4>Producto</h4><a href="#laminar">Laminar</a><a href="#demostracion">Demostración</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a></div>
+  <div><h4>Instalación</h4><a href="#instalar">Docker</a><a href="#actualizar">Actualizar imágenes</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md">Extensión de navegador</a><a href="extension-privacy.html">Privacidad de la extensión</a></div>
   <div><h4>Proyecto</h4><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice">GitHub</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/issues">Incidencias</a><a href="https://www.printstash.org/es/">PrintStash original</a></div>
 </div></footer>
 </body>

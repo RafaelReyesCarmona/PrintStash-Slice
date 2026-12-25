@@ -1,0 +1,21 @@
+# Aceleracion grafica con una GPU Intel integrada en Docker Desktop (Windows + WSL2).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# Requisitos en Windows:
+#   - Controlador grafico de Intel reciente (con soporte WSL2/GPU-PV) y WSL actualizado:
+#       wsl --update
+#   - Docker Desktop con el motor WSL 2 activado.
+# En Linux nativo usa docker-compose.gpu-linux.yml.
+#
+# Esto solo hace visible la GPU. Para que la use, la politica de render debe permitirlo:
+# aqui se pone "preview". Comprueba el resultado en Ajustes -> GPU.
+# Para volver a CPU: VAULT_COMPUTE_MODE=cpu (o quita el segundo -f).
+services:
+  printstash:
+    devices:
+      - /dev/dxg:/dev/dxg
+    volumes:
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+    environment:
+      VAULT_COMPUTE_RENDER_POLICY: ${VAULT_COMPUTE_RENDER_POLICY:-preview}

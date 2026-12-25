@@ -6,6 +6,7 @@ import { GcodeViewer } from "./GcodeViewer";
 import { uiText } from "@/lib/locale";
 import { formatNumber } from "@/lib/format";
 import { useUiLocale } from "@/lib/i18n";
+import { discardStagedGcode, readSliceError, usePendingStagedGcode } from "@/lib/slicer-staging";
 
 import { toast } from "@/lib/toast";
 import { createPortal } from "react-dom";
@@ -652,6 +653,10 @@ export const SlicerDrawer: React.FC<SlicerDrawerProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [resultGcode, setResultGcode] = useState<string | null>(null);
+  // G-code ya guardado en la ficha del modelo (la copia temporal ya no existe).
+  const [attachedGcode, setAttachedGcode] = useState<string | null>(null);
+  const slicingRef = useRef(false);
+  const pendingStagedRef = usePendingStagedGcode(resultGcode, attachedGcode);
 
   // Split-button tipo OrcaSlicer (Descargar / Adjuntar a PrintStash)
   const [postSliceAction, setPostSliceAction] = useState<"attach" | "download">("attach");
@@ -1313,6 +1318,12 @@ export const SlicerDrawer: React.FC<SlicerDrawerProps> = ({
   }
 
   const handleSlice = async () => {
+    // Una segunda pulsación mientras se lamina no lanza otro trabajo.
+    if (slicingRef.current) return;
+    slicingRef.current = true;
+    // Al volver a laminar el servidor sustituye el resultado anterior; si el
+    // nuevo falla, el anterior (que la interfaz ya no muestra) se descarta.
+    const previousStaged = pendingStagedRef.current;
     setSlicing(true);
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -1349,16 +1360,18 @@ export const SlicerDrawer: React.FC<SlicerDrawerProps> = ({
         }),
       });
       if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || `HTTP ${res.status}`);
+        throw new Error(await readSliceError(res));
       }
       const data = await res.json();
       setResultGcode(data.gcode_staging_path || data.gcode_path);
+      setAttachedGcode(null);
       onSliceComplete?.();
     } catch (err: unknown) {
+      discardStagedGcode(previousStaged);
       const message = err instanceof Error ? err.message : "Error desconocido al laminar";
       setErrorMsg(message);
     } finally {
+      slicingRef.current = false;
       setSlicing(false);
     }
   };
@@ -1396,6 +1409,7 @@ export const SlicerDrawer: React.FC<SlicerDrawerProps> = ({
       });
 
       if (res.ok) {
+        setAttachedGcode(resultGcode);
         setSuccessMsg("G-code adjuntado correctamente a la ficha del modelo en PrintStash.");
         // Refrescar la vista de la ficha del modelo para mostrar inmediatamente el nuevo G-code con sus tiempos
         onAttached?.();
@@ -2648,7 +2662,7 @@ export const SlicerDrawer: React.FC<SlicerDrawerProps> = ({
               <div className="relative inline-flex rounded shadow-sm">
                 <button
                   type="button"
-                  disabled={attaching}
+                  disabled={attaching || attachedGcode === resultGcode}
                   onClick={() =>
                     postSliceAction === "download"
                       ? handleDownloadGcode()
@@ -2658,6 +2672,8 @@ export const SlicerDrawer: React.FC<SlicerDrawerProps> = ({
                 >
                   {attaching
                     ? "Adjuntando..."
+                    : attachedGcode === resultGcode
+                    ? "Adjuntado"
                     : postSliceAction === "download"
                     ? "Descargar G-code"
                     : "Adjuntar a ficha del modelo"}

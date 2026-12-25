@@ -17,12 +17,13 @@ a{color:var(--teal)}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 16px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--teal);color:var(--ink);padding:8px 12px;border-radius:8px;z-index:99}
 header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:20px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none}
+.bar{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none;white-space:nowrap}
 .brand img{width:34px;height:34px;border-radius:8px}
-nav.main{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
-nav.main a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:.93rem}
+nav.main{display:flex;gap:0;margin-left:auto;flex-wrap:nowrap}
+nav.main a{color:var(--muted);text-decoration:none;padding:6px 8px;border-radius:8px;font-size:.9rem;white-space:nowrap}
 nav.main a:hover{color:var(--text);background:var(--bg2)}
+.bar .btn{white-space:nowrap}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--card)}
 .btn:hover{border-color:var(--teal)}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:var(--ink)}
@@ -74,6 +75,11 @@ footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-s
 .fgrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
 .fgrid h4{margin:0 0 10px;color:var(--text);font-size:.9rem}
 .fgrid a{display:block;color:var(--muted);text-decoration:none;margin:5px 0}.fgrid a:hover{color:var(--teal)}
+video{display:block;width:100%;height:auto;background:#000}
+.grid.shots{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.grid.videos{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.callout.warn{border-left-color:var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--card))}
+@media (max-width:1060px){nav.main{display:none}.bar .btn{margin-left:auto}}
 @media (max-width:860px){
   .split,.split.rev{grid-template-columns:1fr}.split.rev .copy{order:0}
   nav.main{display:none}.fgrid{grid-template-columns:1fr 1fr}

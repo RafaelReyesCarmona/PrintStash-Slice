@@ -15,6 +15,8 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from app.modules.slicer import staging
+
 router = APIRouter(prefix="/api/v1/slicer", tags=["slicer"])
 ORCA_URL = os.getenv("ORCA_WORKER_URL", "http://orca-worker:8001")
 DATA_DIR = Path(os.getenv("DATA_DIR", "/data"))
@@ -272,31 +274,52 @@ async def trigger_slice(model_id: str, payload: SliceModelPayload):
     else:
         raise HTTPException(status_code=400, detail="Debe proporcionarse file_id o model_file_path")
 
-    staging_dir = DATA_DIR / "staging"
-    staging_dir.mkdir(parents=True, exist_ok=True)
-    staging_gcode = str(staging_dir / f"{model_id}_{uuid.uuid4().hex[:8]}.gcode")
+    # Limpieza oportunista de resultados caducados que nadie adjuntó.
+    staging.purge_expired()
 
-    async with httpx.AsyncClient() as client:
-        resp = await client.post(
-            f"{ORCA_URL}/slice",
-            json={
-                "model_path": physical_model_path,
-                "output_gcode_path": staging_gcode,
-                "printer_profile": payload.printer_profile,
-                "filament_profile": payload.filament_profile,
-                "process_profile": payload.process_profile,
-                "overrides": payload.overrides,
-                "post_process_script": payload.post_process_script,
-                "stepweave_config": (
-                    payload.stepweave_config.model_dump()
-                    if payload.stepweave_config is not None
-                    else None
-                ),
-            },
-            timeout=180.0,
-        )
+    gate_key = str(physical_model_path)
+    try:
+        staging.gate.acquire(gate_key)
+    except staging.SliceBusy as busy:
+        headers = {"Retry-After": "5"} if busy.status_code == 429 else None
+        raise HTTPException(status_code=busy.status_code, detail=busy.detail, headers=headers) from None
+
+    staging_path = staging.new_output_path(model_id, uuid.uuid4().hex[:8])
+    staging_gcode = str(staging_path)
+    try:
+        try:
+            async with httpx.AsyncClient() as client:
+                resp = await client.post(
+                    f"{ORCA_URL}/slice",
+                    json={
+                        "model_path": physical_model_path,
+                        "output_gcode_path": staging_gcode,
+                        "printer_profile": payload.printer_profile,
+                        "filament_profile": payload.filament_profile,
+                        "process_profile": payload.process_profile,
+                        "overrides": payload.overrides,
+                        "post_process_script": payload.post_process_script,
+                        "stepweave_config": (
+                            payload.stepweave_config.model_dump()
+                            if payload.stepweave_config is not None
+                            else None
+                        ),
+                    },
+                    timeout=staging.request_timeout(),
+                )
+        except httpx.HTTPError as e:
+            raise HTTPException(status_code=502, detail=f"Error conectando con orca-worker /slice: {e}") from e
         if resp.status_code != 200:
             raise HTTPException(status_code=500, detail=resp.text)
+    except BaseException:
+        # Un laminado fallido o cancelado no debe dejar un resultado a medias.
+        staging_path.unlink(missing_ok=True)
+        raise
+    finally:
+        staging.gate.release(gate_key)
+
+    # Volver a laminar sustituye al resultado anterior de este mismo archivo.
+    staging.discard_previous(model_id, keep=staging_path)
 
     return {
         "message": "Laminado completado",
@@ -316,24 +339,29 @@ async def trigger_slice_by_file(file_id: int, payload: SliceModelPayload):
 @router.get("/staging/{filename}")
 async def download_staged_gcode(filename: str):
     """Permite descargar al navegador o leer en el visor 3D el .gcode generado."""
-    safe_name = Path(filename).name
-    file_path = DATA_DIR / "staging" / safe_name
-    if not file_path.exists() or not file_path.is_file():
+    file_path = staging.resolve(filename)
+    if file_path is None:
         raise HTTPException(status_code=404, detail="Archivo G-code no encontrado en staging")
     return FileResponse(
         path=str(file_path),
         media_type="text/plain",
-        filename=safe_name,
+        filename=file_path.name,
     )
+
+
+@router.delete("/staging/{filename}")
+async def discard_staged_gcode(filename: str):
+    """Descarta un G-code laminado que no se va a adjuntar, para liberar espacio."""
+    return {"status": "discarded" if staging.discard(filename) else "not_found"}
 
 
 @router.post("/files/{file_id}/attach")
 async def attach_gcode_to_model(file_id: int, req: AttachGcodeRequest):
     """Copia el .gcode desde staging a /data/files/_objects/v0 y lo registra en el modelo dueño de file_id."""
-    safe_name = Path(req.gcode_staging_path).name
-    src_path = DATA_DIR / "staging" / safe_name
-    if not src_path.exists():
+    src_path = staging.resolve(req.gcode_staging_path)
+    if src_path is None:
         raise HTTPException(status_code=404, detail="El archivo G-code temporal ya no existe")
+    safe_name = src_path.name
 
     raw_bytes = src_path.read_bytes()
     sha256_hash = hashlib.sha256(raw_bytes).hexdigest()
@@ -355,75 +383,89 @@ async def attach_gcode_to_model(file_id: int, req: AttachGcodeRequest):
         raise HTTPException(status_code=404, detail=f"No se encontró el archivo origen id={file_id}")
     real_model_id = row_model[0]
 
-    obj_dir = DATA_DIR / "files" / "_objects" / "v0"
-    obj_dir.mkdir(parents=True, exist_ok=True)
-    dest_filename = f"{uuid.uuid4().hex}.gcode"
-    dest_path = obj_dir / dest_filename
-    shutil.copy2(str(src_path), str(dest_path))
+    dest_path = None
+    try:
+        obj_dir = DATA_DIR / "files" / "_objects" / "v0"
+        obj_dir.mkdir(parents=True, exist_ok=True)
+        dest_filename = f"{uuid.uuid4().hex}.gcode"
+        dest_path = obj_dir / dest_filename
+        shutil.copy2(str(src_path), str(dest_path))
 
-    display_name = req.custom_name.strip() if req.custom_name else safe_name
-    if not display_name.endswith(".gcode"):
-        display_name += ".gcode"
+        display_name = req.custom_name.strip() if req.custom_name else safe_name
+        if not display_name.endswith(".gcode"):
+            display_name += ".gcode"
 
-    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")
-    db_file_path = f"/data/files/_objects/v0/{dest_filename}"
+        now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")
+        db_file_path = f"/data/files/_objects/v0/{dest_filename}"
 
-    row_ver = cur.execute(
-        f"SELECT COALESCE(MAX(version), 0) + 1 FROM {file_table} WHERE model_id = ?",
-        (real_model_id,),
-    ).fetchone()
-    next_version = row_ver[0] if row_ver else 1
+        row_ver = cur.execute(
+            f"SELECT COALESCE(MAX(version), 0) + 1 FROM {file_table} WHERE model_id = ?",
+            (real_model_id,),
+        ).fetchone()
+        next_version = row_ver[0] if row_ver else 1
 
-    cur.execute(
-        f"""
-        INSERT INTO {file_table} (
-            model_id, path, original_filename, file_type, version,
-            size_bytes, sha256, is_recommended, is_external, uploaded_at
-        ) VALUES (?, ?, ?, 'GCODE', ?, ?, ?, 0, 0, ?)
-        """,
-        (real_model_id, db_file_path, display_name, next_version, size_bytes, sha256_hash, now_str),
-    )
-    new_id = cur.lastrowid
+        cur.execute(
+            f"""
+            INSERT INTO {file_table} (
+                model_id, path, original_filename, file_type, version,
+                size_bytes, sha256, is_recommended, is_external, uploaded_at
+            ) VALUES (?, ?, ?, 'GCODE', ?, ?, ?, 0, 0, ?)
+            """,
+            (real_model_id, db_file_path, display_name, next_version, size_bytes, sha256_hash, now_str),
+        )
+        new_id = cur.lastrowid
 
-    # Actualiza la base de datos después de añadir el nuevo Gcode.
-    gcode_text = raw_bytes.decode("utf-8", errors="ignore")
-    meta = parse_gcode_metadata(gcode_text)
+        # Actualiza la base de datos después de añadir el nuevo Gcode.
+        gcode_text = raw_bytes.decode("utf-8", errors="ignore")
+        meta = parse_gcode_metadata(gcode_text)
 
-    cur.execute(
-        """
-        INSERT INTO metadata (
-            file_id, slicer_name, slicer_version, layer_height_mm, first_layer_height_mm,
-            infill_percent, wall_loops, top_shell_layers, bottom_shell_layers,
-            support_material, nozzle_temperature_c, bed_temperature_c, layer_count,
-            estimated_time_s, filament_weight_g, filament_length_mm, material_type,
-            volume_state, volume_not_calculated_cause, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'not_calculated', 'not_applicable', ?)
-        """,
-        (
-            new_id, meta["slicer_name"], meta["slicer_version"], meta["layer_height_mm"],
-            meta["first_layer_height_mm"], meta["infill_percent"], meta["wall_loops"],
-            meta["top_shell_layers"], meta["bottom_shell_layers"], meta["support_material"],
-            meta["nozzle_temperature_c"], meta["bed_temperature_c"], meta["layer_count"],
-            meta["estimated_time_s"], meta["filament_weight_g"], meta["filament_length_mm"],
-            meta["material_type"], now_str,
-        ),
-    )
+        cur.execute(
+            """
+            INSERT INTO metadata (
+                file_id, slicer_name, slicer_version, layer_height_mm, first_layer_height_mm,
+                infill_percent, wall_loops, top_shell_layers, bottom_shell_layers,
+                support_material, nozzle_temperature_c, bed_temperature_c, layer_count,
+                estimated_time_s, filament_weight_g, filament_length_mm, material_type,
+                volume_state, volume_not_calculated_cause, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'not_calculated', 'not_applicable', ?)
+            """,
+            (
+                new_id, meta["slicer_name"], meta["slicer_version"], meta["layer_height_mm"],
+                meta["first_layer_height_mm"], meta["infill_percent"], meta["wall_loops"],
+                meta["top_shell_layers"], meta["bottom_shell_layers"], meta["support_material"],
+                meta["nozzle_temperature_c"], meta["bed_temperature_c"], meta["layer_count"],
+                meta["estimated_time_s"], meta["filament_weight_g"], meta["filament_length_mm"],
+                meta["material_type"], now_str,
+            ),
+        )
 
-    cur.execute(
-        """
-        INSERT INTO artifact_derivatives (
-            file_id, kind, recipe_version, state, attempts, output_json, created_at, updated_at
-        ) VALUES (?, 'metadata', 1, 'ready', 1, '{}', ?, ?)
-        """,
-        (new_id, now_str, now_str),
-    )
-    # Actualizar revisión del modelo para invalidar cachés internas
-    cur.execute("UPDATE models SET edit_version = edit_version + 1, updated_at = ? WHERE id = ?", (now_str, real_model_id))
+        cur.execute(
+            """
+            INSERT INTO artifact_derivatives (
+                file_id, kind, recipe_version, state, attempts, output_json, created_at, updated_at
+            ) VALUES (?, 'metadata', 1, 'ready', 1, '{}', ?, ?)
+            """,
+            (new_id, now_str, now_str),
+        )
+        # Actualizar revisión del modelo para invalidar cachés internas
+        cur.execute("UPDATE models SET edit_version = edit_version + 1, updated_at = ? WHERE id = ?", (now_str, real_model_id))
 
-    conn.commit()
-    conn.close()
+        conn.commit()
 
-    return {"status": "attached", "file_id": new_id, "model_id": real_model_id, "filename": display_name}
+        # Ya está guardado en la biblioteca: la copia temporal sobra.
+        try:
+            src_path.unlink(missing_ok=True)
+        except OSError:
+            pass  # lo recogerá la caducidad
+        return {"status": "attached", "file_id": new_id, "model_id": real_model_id, "filename": display_name}
+    except BaseException:
+        # No dejar una copia huérfana en _objects si no llegó a registrarse.
+        conn.rollback()
+        if dest_path is not None:
+            dest_path.unlink(missing_ok=True)
+        raise
+    finally:
+        conn.close()
 
 @router.get("/scripts")
 async def get_slicer_scripts():

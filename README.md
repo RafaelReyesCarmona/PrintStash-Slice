@@ -71,6 +71,7 @@ Notas importantes:
 - **Solo AMD64.** El motor de OrcaSlicer y el módulo de StepWeave están compilados para `x86_64`.
 - **`latest` sigue a `main`:** las imágenes se reconstruyen en cada push a `main` y pueden incluir cambios sin
   publicar. Para una instalación estable, fija una versión concreta de la imagen (por *digest*) en tu Compose.
+  **Este proyecto está en constante actualización**: consulta [cómo actualizar las imágenes](#mantener-las-imágenes-actualizadas).
 - **Cierra el puerto del worker.** El servicio `orca-worker` no tiene autenticación y publica el `8001` en el
   anfitrión. PrintStash lo alcanza por la red interna de Docker, así que puedes eliminar el bloque `ports:` del
   servicio `orca-worker` o limitarlo a `127.0.0.1:8001:8001`.
@@ -82,12 +83,134 @@ Para opciones avanzadas (PostgreSQL, almacenamiento remoto, SSO, puertos) consul
 [guía de instalación del proyecto original](https://www.printstash.org/es/docs/getting-started/installation/) y
 [`docker-compose.advanced.yml`](./docker-compose.advanced.yml).
 
+### Mantener las imágenes actualizadas
+
+> [!WARNING]
+> **PrintStash Slice está en constante actualización.** Se corrigen errores y se añaden funciones con frecuencia, y
+> las imágenes `latest` se reconstruyen en cada cambio de `main`. **Se recomienda actualizar las imágenes Docker
+> con regularidad**, siempre **las dos a la vez** (`printstash` y `orca-worker`): comparten el volumen y el formato
+> del laminado, y una versión nueva de una con la antigua de la otra puede fallar. Los datos viven en el volumen
+> `printstash`, así que actualizar las imágenes no los borra.
+
+**Antes de actualizar**, haz una copia de seguridad en **Ajustes → Copias de seguridad** y guarda el archivo fuera
+del servidor. Al arrancar, PrintStash actualiza el esquema de la base de datos a la última versión, y volver a una
+imagen antigua después puede no funcionar: si necesitas retroceder, restaura la copia.
+
+Desde la carpeta que contiene tu `docker-compose.yml` (los mismos comandos sirven en Linux y en PowerShell):
+
+```bash
+docker compose pull          # descarga las imágenes nuevas de printstash y orca-worker
+docker compose up -d         # recrea los contenedores que han cambiado
+docker image prune -f        # borra las imágenes antiguas sin uso y libera espacio
+```
+
+Después comprueba que todo ha arrancado y vacía la caché del navegador (**Ctrl+F5**), porque la aplicación se
+guarda en un *service worker* y puede mostrar la versión anterior:
+
+```bash
+docker compose ps
+docker compose logs --tail=50 printstash orca-worker
+```
+
+Notas:
+
+- **Si usas ficheros adicionales** (por ejemplo, el de GPU), repítelos en cada comando
+  (`docker compose -f docker-compose.yml -f docker-compose.gpu-linux.yml pull`) o fíjalos con `COMPOSE_FILE` en un
+  `.env`.
+- **Si fijaste una versión por *digest*,** `pull` no cambia nada: edita el *digest* (o la etiqueta) en tu Compose y
+  ejecuta `docker compose up -d`. Los *digests* se ven con `docker image ls --digests`.
+- **El propio `docker-compose.yml` también cambia** (variables de entorno nuevas, por ejemplo). Para ver qué ha
+  cambiado, descarga la versión actual a otro nombre y compárala con la tuya antes de sustituirla:
+  `curl -fsSL https://raw.githubusercontent.com/RafaelReyesCarmona/PrintStash-Slice/main/docker-compose.yml -o docker-compose.nuevo.yml`
+  (en PowerShell, `curl.exe`).
+- **Si construyes tú las imágenes** a partir del código: `git pull` y después `docker compose build --pull`
+  seguido de `docker compose up -d`.
+- **Cambios de cada versión:** revisa las [versiones publicadas](https://github.com/RafaelReyesCarmona/PrintStash-Slice/releases).
+  **Ajustes → Acerca de** compara tu versión con la última publicada allí; como `latest` puede ir por delante de
+  la última versión publicada, ese aviso no sustituye a actualizar las imágenes de vez en cuando.
+
+### Aceleración gráfica (GPU integrada Intel o AMD)
+
+**La GPU es opcional.** Sin ella, PrintStash Slice funciona igual por CPU, y el laminado de OrcaSlicer va siempre por
+CPU. La GPU solo acelera el render de miniaturas y vistas previas del servidor. Actívala únicamente si tu equipo
+cumple los requisitos de abajo; en caso contrario no ganas nada y puedes ver avisos en **Ajustes → GPU**.
+
+La imagen ya incluye el runtime (Mesa, Vulkan y EGL). Solo hay que pasar el dispositivo al contenedor `printstash`
+con un fichero de Compose adicional:
+
+| Servidor | Fichero | Dispositivo | API gráfica que usa |
+| --- | --- | --- | --- |
+| **Linux nativo** (recomendado en producción) | `docker-compose.gpu-linux.yml` | `/dev/dri` | Vulkan (controlador `anv` o `radv` de Mesa) |
+| Windows con Docker Desktop (WSL2) | `docker-compose.gpu.yml` | `/dev/dxg` y `/usr/lib/wsl` | OpenGL sobre D3D12 (Mesa) |
+
+```bash
+# Linux nativo
+docker compose -f docker-compose.yml -f docker-compose.gpu-linux.yml up -d
+
+# Windows (WSL2)
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+```
+
+Los dispositivos solo se montan cuando el contenedor **se crea**: tras añadir o quitar el segundo fichero usa
+`up -d --force-recreate printstash`; `docker compose restart` no los aplica. Para no olvidar el fichero, crea un
+`.env` junto al compose con `COMPOSE_FILE=docker-compose.yml:docker-compose.gpu-linux.yml` (en Windows el
+separador es `;`).
+
+#### Requisitos
+
+La GPU debe poder ejecutar **shaders de cálculo**; PrintStash lo comprueba al arrancar con una prueba real
+(`canary`) y, si falla, trabaja en CPU.
+
+- **Linux nativo:** `/dev/dri/renderD*` visible en el host (`ls -l /dev/dri`), controlador de Mesa instalado en el
+  host y una GPU con Vulkan. Es la ruta que se espera usar en producción. El arranque del contenedor se une solo al
+  grupo propietario de `/dev/dri`, no hace falta `group_add`.
+- **Windows (WSL2):** Docker Desktop con el motor **WSL 2**, `wsl --update` al día y un **controlador gráfico
+  moderno** del fabricante (no el genérico de Windows Update; controladores de 2018 no exponen la GPU a WSL).
+  Además, el controlador de Mesa D3D12 debe ofrecer **OpenGL 4.3 o superior**, porque sin él no hay shaders de
+  cálculo. Es una ruta «best-effort»: pruébala en tu equipo antes de depender de ella.
+- **No funciona con Intel UHD Graphics 620 en WSL2** (probado): Mesa anuncia OpenGL 4.1 y la prueba de cálculo
+  falla con `COMPUTE_SHADERS … not supported`. Forzar la versión con `MESA_GL_VERSION_OVERRIDE` provoca un cierre
+  del proceso de Mesa, así que no lo uses. En un equipo así deja la GPU desactivada.
+
+#### Comprobar que funciona
+
+1. Abre **Ajustes → GPU** y pulsa **Comprobar de nuevo**. Debe mostrar tu GPU y el render como «vista previa».
+2. Si no aparece, el motivo que indica la pantalla orienta la causa:
+
+| Motivo en Ajustes → GPU | Qué significa | Qué hacer |
+| --- | --- | --- |
+| `No se encontró ningún adaptador` | El contenedor no ve la GPU, o Mesa no consigue abrirla | Recrear el contenedor con el fichero de GPU; en WSL2 actualizar controlador y `wsl --shutdown` |
+| `Solo se encontró un adaptador por software` | Solo hay renderizado por CPU (llvmpipe) | Revisar que el dispositivo se monta y que el controlador del host es el de la GPU |
+| `El dispositivo falló y se está enfriando` | La GPU se ve pero no pasa la prueba de cálculo, y se reintenta pasado un rato | GPU o controlador sin shaders de cálculo: dejarla en CPU |
+| `El runtime de GPU no está instalado` | Falta la librería de GPU en la imagen | Usar la imagen `printstash-orca` de este fork |
+| `El servicio de cómputo no está en ejecución o aún está arrancando` | El proceso de GPU todavía no ha iniciado | Esperar unos segundos y pulsar «Comprobar de nuevo» |
+| `Todavía sin cualificar` | La política por defecto (`qualified`) mantiene el trabajo en CPU | Los ficheros de GPU fijan `VAULT_COMPUTE_RENDER_POLICY=preview` para evaluarla |
+
+La política `preview` permite evaluar la GPU pero **no certifica** velocidad ni calidad visual: revisa que las
+miniaturas y vistas previas salgan bien antes de usarla en producción.
+
+Para volver a CPU, quita el segundo `-f` (y recrea el contenedor) o define `VAULT_COMPUTE_MODE=cpu`.
+
+## Aplicar cambios al Docker local antes de pasar a produccion.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy-local.ps1
+```
+
 ## Laminar con OrcaSlicer Web
 
-En el detalle de un modelo, el menú **Abrir en el laminador** incluye ahora **OrcaSlicer Web**. Abre un panel
-con el motor de OrcaSlicer ejecutándose en tu servidor:
+El laminado se hace desde la propia ficha del modelo, sin salir de PrintStash Slice.
 
-![Menú «Abrir en el laminador» con la opción OrcaSlicer Web](screenshots/18-option-slicer.png)
+**1. Abre el archivo en el laminador.** En el detalle de un modelo, la pestaña **Archivos** muestra el archivo
+fuente (aquí, un 3MF) con el botón **Abrir en el laminador**:
+
+![Ficha de un modelo con su archivo fuente](screenshots/21-ficha_pieza.png)
+
+**2. Elige OrcaSlicer Web.** El menú incluye tu laminador de escritorio preferido, **OrcaSlicer Web** y la
+descarga del archivo original. OrcaSlicer Web abre un panel con el motor de OrcaSlicer ejecutándose en tu servidor:
+
+![Menú «Abrir en el laminador» con la opción OrcaSlicer Web](screenshots/22-menu_laminar.png)
+
+**3. Configura y lamina.** En el panel:
 
 1. **Elige la impresora** de tu lista de impresoras instaladas.
 2. **Elige filamento y proceso/calidad.** Solo se listan los compatibles con la impresora. Los perfiles que has
@@ -98,9 +221,53 @@ con el motor de OrcaSlicer ejecutándose en tu servidor:
    interiores, relleno, superficies superiores y soportes), con el tiempo y el filamento estimados, y la opción de
    mostrar los desplazamientos.
 5. **Volver a laminar** si quieres cambiar algo, o **Adjuntar a ficha del modelo** para guardar el G-code como
-   una nueva revisión del modelo (o descargarlo desde el desplegable).
+   una nueva revisión del modelo. El desplegable permite elegir entre adjuntarlo o **descargar el archivo
+   `.gcode`**.
 
-![Panel OrcaSlicer Web — Laminado y Ajuste Fino](screenshots/19-orcaslicer_web.png)
+![Panel OrcaSlicer Web — Laminado y Ajuste Fino, con la vista previa del G-code](screenshots/23-laminado.png)
+
+**4. El G-code queda en la ficha.** Al adjuntarlo, aparece como revisión del modelo y se ve en la pestaña
+**G-code** de la vista previa, con el control de capas, la opción *Solo esta capa* y la leyenda de características
+(pared exterior e interior, relleno sólido y disperso, puentes, soportes…):
+
+![El G-code laminado incorporado a la ficha del modelo](screenshots/24-laminado_incorporado.png)
+
+### Vídeos
+
+Grabaciones de la vista previa del G-code en PrintStash Slice (también en la
+[página del proyecto](https://rafaelreyescarmona.github.io/PrintStash-Slice/#demostracion)):
+
+| [![Vista general del G-code](site/assets/video/01-vista-general-gcode.jpg)](site/assets/video/01-vista-general-gcode.mp4) | [![Generación con BrickLayers](site/assets/video/02-generacion-bricklayers.jpg)](site/assets/video/02-generacion-bricklayers.mp4) | [![Generación con StepWeave](site/assets/video/03-generacion-stepweave.jpg)](site/assets/video/03-generacion-stepweave.mp4) |
+| :---: | :---: | :---: |
+| **Vista general del G-code**: orbitar, capas y características | **Generación con BrickLayers**: recorrido por capas | **Generación con StepWeave**: recorrido por capas |
+
+### Espacio ocupado por los laminados
+
+Un G-code recién laminado es **temporal** hasta que lo adjuntas a un modelo. Para que no se acumule en el volumen
+de Docker:
+
+- Al pulsar **Volver a laminar** el resultado anterior de ese archivo se sustituye: nunca hay más de uno por archivo.
+- Al **adjuntar** a la ficha del modelo, la copia temporal se borra.
+- Al **cerrar el laminador** (o la pestaña) sin adjuntar, el resultado se descarta.
+- Lo que aun así quede atrás **caduca** y un barrido periódico lo elimina.
+- El worker borra siempre su carpeta de trabajo, tanto si el laminado termina bien como si falla, y un laminado que se
+  cuelga se cancela por tiempo con todos sus procesos.
+- No se puede lanzar otro laminado del mismo archivo mientras uno está en curso (respuesta 409), y el número de
+  laminados simultáneos está limitado (respuesta 429, «inténtalo de nuevo en unos segundos»).
+
+Los límites se ajustan con variables de entorno en el `docker-compose.yml`:
+
+| Servicio | Variable | Por defecto | Qué controla |
+| --- | --- | --- | --- |
+| `printstash` | `SLICER_STAGING_TTL_MINUTES` | `360` | Minutos que se conserva un G-code sin adjuntar |
+| `printstash` | `SLICER_MAX_CONCURRENT` | `2` | Laminados simultáneos aceptados |
+| `printstash` | `SLICER_TIMEOUT_SECONDS` | `600` | Espera máxima al worker |
+| `orca-worker` | `ORCA_MAX_CONCURRENT_JOBS` | `2` | Laminados simultáneos en el worker |
+| `orca-worker` | `ORCA_SLICE_TIMEOUT_S` | `590` | Tiempo máximo de un laminado antes de cancelarlo |
+| `orca-worker` | `ORCA_STALE_JOB_MINUTES` | `60` | Antigüedad a partir de la cual se borran carpetas de trabajo olvidadas |
+
+Los resultados se guardan en `staging/slicer` dentro del volumen de datos; los de versiones anteriores, que estaban en
+`staging/`, también se limpian al caducar.
 
 ### Perfiles
 
@@ -125,6 +292,9 @@ está integrado en el worker y se aplica al G-code recién generado, antes de mo
   proyecto.
 
 ![Opciones de StepWeave on BrickLayers](screenshots/20-stepweave_bricklayers_options.png)
+
+Puedes ver el resultado en los vídeos de [BrickLayers](site/assets/video/02-generacion-bricklayers.mp4) y de
+[StepWeave](site/assets/video/03-generacion-stepweave.mp4) (recorrido por capas del G-code generado).
 
 La pestaña **StepWeave** permite activar o desactivar el post-proceso y configurarlo; **Guardar configuración**
 la conserva en `/data/slicer/stepweave_config.json` y **Valores por defecto** la restablece:

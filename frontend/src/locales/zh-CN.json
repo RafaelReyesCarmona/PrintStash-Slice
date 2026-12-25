@@ -5115,7 +5115,7 @@
   "3D rendering": "3D 渲染",
   "Choose how 3D models are rendered in this browser.": "选择此浏览器中 3D 模型的渲染方式。",
   "gpu.server.title": "服务器 GPU",
-  "gpu.server.description": "PrintStash 服务器是否能访问 GPU，以支持渲染和 AI 功能。",
+  "gpu.server.description": "PrintStash Slice 服务器是否能访问 GPU，以支持渲染和 AI 功能。",
   "gpu.server.refresh": "再次检查",
   "gpu.server.loading": "正在检查服务器的 GPU…",
   "gpu.server.failed": "无法读取服务器的 GPU 状态。",

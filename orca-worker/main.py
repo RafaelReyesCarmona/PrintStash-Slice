@@ -1,4 +1,4 @@
-import json, re, os, shlex, subprocess, uuid
+import json, re, os, shlex, signal, subprocess, threading, time, uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query
@@ -17,9 +17,9 @@ app.add_middleware(
 )
 
 PROFILES_DIR = Path("/opt/profiles-db")
-CUSTOM_PROFILES_DIR = Path("/data/custom_profiles")
+CUSTOM_PROFILES_DIR = Path(os.getenv("ORCA_CUSTOM_PROFILES_DIR", "/data/custom_profiles"))
 ORCA_BIN = "/opt/orcaslicer-bin/AppRun"
-TEMP_DIR = Path("/tmp/orca_jobs")
+TEMP_DIR = Path(os.getenv("ORCA_TEMP_DIR", "/tmp/orca_jobs"))
 
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
 (CUSTOM_PROFILES_DIR / "filament").mkdir(parents=True, exist_ok=True)
@@ -27,6 +27,96 @@ TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
 SCRIPTS_DIR = Path(os.getenv("ORCA_SCRIPTS_DIR", "/opt/orca/post_scripts"))
 SCRIPTS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _env_int(name: str, default: int, minimum: int) -> int:
+    try:
+        return max(minimum, int(os.getenv(name, "") or default))
+    except ValueError:
+        return default
+
+
+# Laminados simultáneos y tiempo máximo de cada uno. Un trabajo que se cuelga o
+# que el usuario repite sin parar no debe acumular procesos ni carpetas.
+MAX_CONCURRENT_JOBS = _env_int("ORCA_MAX_CONCURRENT_JOBS", 2, 1)
+SLICE_TIMEOUT_S = _env_int("ORCA_SLICE_TIMEOUT_S", 590, 10)
+STALE_JOB_SECONDS = _env_int("ORCA_STALE_JOB_MINUTES", 60, 1) * 60
+SWEEP_INTERVAL_S = 600
+
+_JOB_SLOTS = threading.BoundedSemaphore(MAX_CONCURRENT_JOBS)
+_ACTIVE_JOBS: set[str] = set()
+_ACTIVE_LOCK = threading.Lock()
+
+
+def sweep_job_dirs(max_age_s: Optional[float] = None) -> int:
+    """Elimina carpetas de trabajo olvidadas en TEMP_DIR (sin tocar las activas).
+
+    Con ``max_age_s=None`` borra todas las inactivas: es lo que se hace al
+    arrancar, cuando no puede haber ningún laminado en marcha.
+    """
+    removed = 0
+    now = time.time()
+    with _ACTIVE_LOCK:
+        active = set(_ACTIVE_JOBS)
+    for entry in TEMP_DIR.iterdir():
+        if entry.name in active:
+            continue
+        try:
+            if max_age_s is not None and now - entry.stat().st_mtime < max_age_s:
+                continue
+        except FileNotFoundError:
+            continue
+        if entry.is_dir():
+            shutil.rmtree(entry, ignore_errors=True)
+        else:
+            entry.unlink(missing_ok=True)
+        removed += 1
+    # xvfb-run deja sus carpetas de autenticación si se interrumpe a la fuerza.
+    for leftover in Path("/tmp").glob("xvfb-run.*"):
+        try:
+            if max_age_s is None or now - leftover.stat().st_mtime >= max_age_s:
+                shutil.rmtree(leftover, ignore_errors=True)
+        except FileNotFoundError:
+            continue
+    return removed
+
+
+def _janitor_loop() -> None:
+    while True:
+        time.sleep(SWEEP_INTERVAL_S)
+        try:
+            sweep_job_dirs(STALE_JOB_SECONDS)
+        except Exception:
+            pass
+
+
+sweep_job_dirs(None)
+threading.Thread(target=_janitor_loop, name="orca-job-janitor", daemon=True).start()
+
+
+def run_with_timeout(cmd: List[str], timeout: float) -> subprocess.CompletedProcess:
+    """Ejecuta ``cmd`` y, si se pasa de tiempo, mata todo su grupo de procesos.
+
+    ``xvfb-run`` lanza Xvfb y OrcaSlicer como hijos; matar solo al padre dejaría
+    al laminador consumiendo CPU sin que nadie espere su resultado.
+    """
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.communicate()
+        raise
+    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
 
 _PROFILES_CACHE: Optional[Dict[str, List[Dict[str, Any]]]] = None
 
@@ -406,10 +496,29 @@ def delete_custom_profile(category: str, profile_id: str):
 
 @app.post("/slice")
 def slice_model(req: SliceRequest):
+    if not _JOB_SLOTS.acquire(blocking=False):
+        raise HTTPException(
+            status_code=429,
+            detail="El worker ya está laminando el máximo de trabajos simultáneos.",
+            headers={"Retry-After": "5"},
+        )
     job_id = str(uuid.uuid4())
     job_dir = TEMP_DIR / job_id
-    job_dir.mkdir(parents=True, exist_ok=True)
+    with _ACTIVE_LOCK:
+        _ACTIVE_JOBS.add(job_id)
+    try:
+        job_dir.mkdir(parents=True, exist_ok=True)
+        return _run_slice(req, job_id, job_dir)
+    finally:
+        # Éxito o error: la carpeta de trabajo (perfiles fusionados, logs,
+        # G-code intermedio) nunca debe quedarse en el contenedor.
+        with _ACTIVE_LOCK:
+            _ACTIVE_JOBS.discard(job_id)
+        shutil.rmtree(job_dir, ignore_errors=True)
+        _JOB_SLOTS.release()
 
+
+def _run_slice(req: SliceRequest, job_id: str, job_dir: Path):
     try:
         printer_data = resolve_any_profile(req.printer_profile)
         filament_data = resolve_any_profile(req.filament_profile)
@@ -503,7 +612,13 @@ def slice_model(req: SliceRequest):
         req.model_path,
     ]
 
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        result = run_with_timeout(cmd, SLICE_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        raise HTTPException(
+            status_code=504,
+            detail=f"El laminado superó el tiempo máximo de {SLICE_TIMEOUT_S} s y se canceló.",
+        )
     generated_gcodes = list(job_out_dir.glob("*.gcode"))
 
     if result.returncode != 0 or not generated_gcodes:

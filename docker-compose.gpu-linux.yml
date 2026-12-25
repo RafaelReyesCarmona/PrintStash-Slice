@@ -1,0 +1,16 @@
+# Aceleracion grafica con una GPU Intel (o AMD) integrada en un host Linux.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu-linux.yml up -d
+#
+# Requiere /dev/dri en el host (ls -l /dev/dri) y el controlador de Mesa instalado.
+# El arranque del contenedor se une solo al grupo propietario de /dev/dri,
+# asi que no hace falta group_add.
+#
+# Solo hace visible la GPU; la politica "preview" permite evaluar su uso.
+# Comprueba el resultado en Ajustes -> GPU. Para volver a CPU: VAULT_COMPUTE_MODE=cpu.
+services:
+  printstash:
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      VAULT_COMPUTE_RENDER_POLICY: ${VAULT_COMPUTE_RENDER_POLICY:-preview}

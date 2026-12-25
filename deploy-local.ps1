@@ -3,10 +3,14 @@
 #   .\deploy-local.ps1                 # compila el frontend y copia los archivos modificados
 #   .\deploy-local.ps1 -SkipBuild      # reutiliza frontend\dist sin recompilar
 #   .\deploy-local.ps1 -FullBackend    # copia toda la carpeta backend\app (si no sabes que cambio)
+#   .\deploy-local.ps1 -PostScripts    # SOLO orca-worker\post_scripts (StepWeave/BrickLayers), sin reiniciar
+#   .\deploy-local.ps1 -OnlyOrcaWorker # SOLO orca-worker (main.py + post_scripts) y reinicia orca-worker
 param(
     [string]$Root = "D:\PrintStash-Slice",
     [switch]$SkipBuild,
-    [switch]$FullBackend
+    [switch]$FullBackend,
+    [switch]$PostScripts,
+    [switch]$OnlyOrcaWorker
 )
 $ErrorActionPreference = "Stop"
 
@@ -18,7 +22,36 @@ function Invoke-Step {
     if ($LASTEXITCODE -ne 0) { throw "Fallo: $Description (codigo $LASTEXITCODE)" }
 }
 
+# Copia los scripts de post-proceso (StepWeave + BrickLayers) al contenedor orca-worker.
+# El worker ejecuta cada script como un proceso nuevo en cada laminado, asi que una
+# version actualizada se usa en el siguiente laminado sin reiniciar nada.
+function Copy-PostScripts {
+    $source = "$Root\orca-worker\post_scripts"
+    if (-not (Test-Path $source)) { throw "No existe $source" }
+    Invoke-Step "copiar post_scripts" { docker compose cp "$source\." orca-worker:/opt/orca/post_scripts }
+    Invoke-Step "dar permisos a los scripts" { docker compose exec -T orca-worker sh -c "chmod +x /opt/orca/post_scripts/*.py" }
+    Write-Host "Scripts en el contenedor:" -ForegroundColor Cyan
+    docker compose exec -T orca-worker ls -l /opt/orca/post_scripts
+}
+
 Set-Location $Root
+
+# ---------------------------------------------------------------- solo orca-worker
+if ($PostScripts -or $OnlyOrcaWorker) {
+    if ($PostScripts) {
+        Write-Host "Actualizando solo los scripts de post-proceso en orca-worker..." -ForegroundColor Cyan
+        Copy-PostScripts
+        Write-Host "Listo. Se usaran en el proximo laminado (no hace falta reiniciar)." -ForegroundColor Green
+    } else {
+        Write-Host "Actualizando orca-worker (main.py + post_scripts)..." -ForegroundColor Cyan
+        Invoke-Step "copiar main.py" { docker compose cp "$Root\orca-worker\main.py" orca-worker:/opt/orca/main.py }
+        Copy-PostScripts
+        Invoke-Step "reiniciar orca-worker" { docker compose restart orca-worker }
+        Write-Host "Listo. orca-worker reiniciado (cancela cualquier laminado en curso)." -ForegroundColor Green
+    }
+    docker compose ps orca-worker
+    return
+}
 
 # ---------------------------------------------------------------- 1/5 frontend
 if ($SkipBuild) {
@@ -41,7 +74,9 @@ if ($FullBackend) {
     Invoke-Step "copiar backend\app" { docker compose cp "$Root\backend\app\." printstash:/app/app }
 } else {
     $backendFiles = @(
+        "app\main.py",                                  # barrido periodico de laminados sin adjuntar
         "app\modules\slicer\router.py",                 # laminado OrcaSlicer Web
+        "app\modules\slicer\staging.py",                # caducidad y limites del laminado
         "app\modules\backups\backup\adoption.py",       # adopcion de copias con ledger de telemetria
         "app\modules\administration\release_check.py",  # Acerca de: comprobacion de versiones del fork
         "app\bootstrap\mcp.py",                         # enlaces de la guia MCP al fork
@@ -58,7 +93,7 @@ if ($FullBackend) {
 # ---------------------------------------------------------------- 4/5 orca-worker
 Write-Host "4/5 Copiando orca-worker (main.py) y scripts de post-proceso..." -ForegroundColor Cyan
 Invoke-Step "copiar main.py" { docker compose cp "$Root\orca-worker\main.py" orca-worker:/opt/orca/main.py }
-Invoke-Step "copiar post_scripts" { docker compose cp "$Root\orca-worker\post_scripts\." orca-worker:/opt/orca/post_scripts }
+Copy-PostScripts
 
 # ---------------------------------------------------------------- 5/5 reinicio
 Write-Host "5/5 Reiniciando servicios para cargar Python y Nginx..." -ForegroundColor Cyan

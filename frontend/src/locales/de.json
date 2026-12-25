@@ -5164,7 +5164,7 @@
   "3D rendering": "3D-Rendering",
   "Choose how 3D models are rendered in this browser.": "Wähle aus, wie 3D-Modelle in diesem Browser gerendert werden.",
   "gpu.server.title": "Server-GPU",
-  "gpu.server.description": "Gibt an, ob der PrintStash-Server für Rendering und KI-Funktionen auf eine GPU zugreifen kann.",
+  "gpu.server.description": "Gibt an, ob der PrintStash-Slice-Server für Rendering und KI-Funktionen auf eine GPU zugreifen kann.",
   "gpu.server.refresh": "Erneut prüfen",
   "gpu.server.loading": "Server-GPU wird überprüft …",
   "gpu.server.failed": "GPU-Status des Servers konnte nicht gelesen werden.",

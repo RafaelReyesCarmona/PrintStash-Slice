@@ -68,7 +68,7 @@
   <figure class="shot"><img src="assets/laminado.jpg" alt="Panel OrcaSlicer Web con los ajustes de calidad y la vista previa del G-code de un Benchy" width="1600" height="900" loading="lazy"><figcaption>OrcaSlicer Web — Laminado y ajuste fino, con vista previa del G-code.</figcaption></figure>
 </div></section>
 
-<section class="alt" id="demostracion"><div class="wrap">
+<section class="alt" id="demostracion"><div class="wrap wide">
   <span class="pill">Demostración</span>
   <h2>Así se ve, paso a paso.</h2>
   <p class="sub">Capturas del flujo completo con un Benchy en PrintStash Slice, y grabaciones de la vista previa del G-code.</p>
@@ -80,9 +80,9 @@
   </div>
   <h3 style="margin-top:44px">Vídeos</h3>
   <div class="grid videos">
-    <figure class="shot"><video controls preload="none" playsinline poster="assets/video/01-vista-general-gcode.jpg" width="1280" height="720"><source src="assets/video/01-vista-general-gcode.mp4" type="video/mp4"></video><figcaption><strong>Vista general del G-code</strong>: orbitar, recorrer las capas y ver las características.</figcaption></figure>
-    <figure class="shot"><video controls preload="none" playsinline poster="assets/video/02-generacion-bricklayers.jpg" width="1280" height="720"><source src="assets/video/02-generacion-bricklayers.mp4" type="video/mp4"></video><figcaption><strong>Generación con BrickLayers</strong>: recorrido por capas del G-code generado.</figcaption></figure>
-    <figure class="shot"><video controls preload="none" playsinline poster="assets/video/03-generacion-stepweave.jpg" width="1280" height="720"><source src="assets/video/03-generacion-stepweave.mp4" type="video/mp4"></video><figcaption><strong>Generación con StepWeave</strong>: recorrido por capas del G-code generado.</figcaption></figure>
+    <figure class="shot"><div class="vwrap"><video controls preload="none" playsinline poster="assets/video/01-vista-general-gcode.jpg" width="1280" height="720"><source src="assets/video/01-vista-general-gcode.mp4" type="video/mp4"></video><button class="fs" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><figcaption><strong>Vista general del G-code</strong>: orbitar, recorrer las capas y ver las características.</figcaption></figure>
+    <figure class="shot"><div class="vwrap"><video controls preload="none" playsinline poster="assets/video/02-generacion-bricklayers.jpg" width="1280" height="720"><source src="assets/video/02-generacion-bricklayers.mp4" type="video/mp4"></video><button class="fs" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><figcaption><strong>Generación con BrickLayers</strong>: recorrido por capas del G-code generado.</figcaption></figure>
+    <figure class="shot"><div class="vwrap"><video controls preload="none" playsinline poster="assets/video/03-generacion-stepweave.jpg" width="1280" height="720"><source src="assets/video/03-generacion-stepweave.mp4" type="video/mp4"></video><button class="fs" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><figcaption><strong>Generación con StepWeave</strong>: recorrido por capas del G-code generado.</figcaption></figure>
   </div>
 </div></section>
 
@@ -181,5 +181,18 @@ docker compose ps          # comprueba que todo ha arrancado</code></pre>
   <div><h4>Instalación</h4><a href="#instalar">Docker</a><a href="#actualizar">Actualizar imágenes</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md">Extensión de navegador</a><a href="extension-privacy.html">Privacidad de la extensión</a></div>
   <div><h4>Proyecto</h4><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice">GitHub</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/issues">Incidencias</a><a href="https://www.printstash.org/es/">PrintStash original</a></div>
 </div></footer>
+<script>
+(function(){
+  document.querySelectorAll('.vwrap').forEach(function(box){
+    var v=box.querySelector('video'),b=box.querySelector('.fs');
+    b.addEventListener('click',function(){
+      var fs=document.fullscreenElement||document.webkitFullscreenElement;
+      if(fs){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+      var go=v.requestFullscreen||v.webkitRequestFullscreen||v.webkitEnterFullscreen;
+      if(go){try{var r=go.call(v);if(r&&r.catch)r.catch(function(){});}catch(e){}}
+    });
+  });
+})();
+</script>
 </body>
 </html>

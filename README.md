@@ -322,7 +322,10 @@ Desde **My Apps**, el botón de lista de PrintStash Slice reúne las mismas opci
 
 ![Menú de PrintStash Slice en My Apps, con la aplicación en marcha](screenshots/33-pinokio_menu.png)
 
-En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranque:
+En **Settings**, en el menú de la aplicación, puedes cambiar estos valores. Pulsa **Save** para guardarlos; se aplican
+en el siguiente arranque:
+
+![Settings de PrintStash Slice en Pinokio, con el puerto, la red y la distribución](screenshots/34-pinokio_settings.png)
 
 | Variable | Por defecto | Qué controla |
 | --- | --- | --- |
@@ -372,7 +375,7 @@ notificaciones y otros servicios. Tampoco incluye los perfiles propios de OrcaSl
    sudo mkdir /data && sudo tar xzf printstash-datos.tar.gz -C /data && sudo chown -R "$(id -u):$(id -g)" /data
    ```
 
-3. Pon `PRINTSTASH_DATA=/data` en **Configure** de Pinokio, o delante de `bash native/start.sh`, y arranca.
+3. Pon `PRINTSTASH_DATA=/data` en **Settings** de la aplicación en Pinokio, o delante de `bash native/start.sh`, y arranca.
    Entra con tu usuario y contraseña de Docker.
 
 El volumen de Docker no se modifica. No uses las dos instalaciones a la vez: desde ese momento son bibliotecas distintas.

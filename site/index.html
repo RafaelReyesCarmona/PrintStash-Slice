@@ -146,11 +146,11 @@ docker compose up -d</code></pre>
       <tr><td><code>orca-worker</code></td><td><code>ghcr.io/rafaelreyescarmona/orca-worker:latest</code></td><td>Motor de OrcaSlicer, perfiles y post-proceso, puerto 8001</td></tr>
     </tbody>
   </table></div>
-  <div class="callout"><strong>Antes de exponerlo.</strong> La primera cuenta registrada es la administradora. Además, el worker no tiene autenticación: elimina su <code>ports:</code> o limítalo a <code>127.0.0.1:8001:8001</code>, porque PrintStash lo alcanza por la red interna de Docker. <code>latest</code> sigue a <code>main</code>; para una instalación estable fija el <em>digest</em> de la imagen.</div>
+  <div class="callout"><strong>Antes de exponerlo.</strong> La primera cuenta registrada es la administradora. Además, el worker no tiene autenticación: elimina su <code>ports:</code> o limítalo a <code>127.0.0.1:8001:8001</code>, porque PrintStash lo alcanza por la red interna de Docker. <code>latest</code> se publica a mano desde <code>main</code>; para una instalación estable fija el <em>digest</em> de la imagen.</div>
 
   <div id="actualizar">
   <h3 style="margin-top:32px">Mantén las imágenes actualizadas</h3>
-  <div class="callout warn"><strong>El proyecto está en constante actualización.</strong> Se corrigen errores y se añaden funciones con frecuencia, y las imágenes <code>latest</code> se reconstruyen en cada cambio. Actualiza las imágenes Docker con regularidad, siempre <strong>las dos a la vez</strong> (<code>printstash</code> y <code>orca-worker</code>), porque comparten el volumen y el formato del laminado. Tus datos viven en el volumen <code>printstash</code>: actualizar las imágenes no los borra.</div>
+  <div class="callout warn"><strong>El proyecto está en constante actualización.</strong> Se corrigen errores y se añaden funciones con frecuencia, y las imágenes <code>latest</code> se vuelven a publicar cada cierto tiempo. Actualiza las imágenes Docker con regularidad, siempre <strong>las dos a la vez</strong> (<code>printstash</code> y <code>orca-worker</code>), porque comparten el volumen y el formato del laminado. Tus datos viven en el volumen <code>printstash</code>: actualizar las imágenes no los borra.</div>
   <p><strong>Antes:</strong> haz una copia de seguridad en <em>Ajustes → Copias de seguridad</em> y guárdala fuera del servidor. Al arrancar, la base de datos se actualiza al último esquema, y volver a una imagen antigua puede no funcionar: para retroceder, restaura la copia.</p>
 <pre><code>docker compose pull        # descarga las imágenes nuevas
 docker compose up -d       # recrea los contenedores que han cambiado
@@ -172,10 +172,28 @@ bash native/start.sh      # Ctrl+C lo detiene</code></pre>
   <p><a href="https://pinokio.co/">Pinokio</a> usa ese mismo instalador, sin escribir comandos en Linux:</p>
   <ol class="plain">
     <li><strong>Solo en Windows:</strong> en PowerShell, ejecuta <code>wsl --install -d Ubuntu-24.04</code>, reinicia si lo pide y crea tu usuario de Ubuntu.</li>
-    <li>En Pinokio, elige descargar desde una URL y pega <code>https://github.com/RafaelReyesCarmona/PrintStash-Slice</code>.</li>
-    <li>Pulsa <strong>Instalar</strong>, después <strong>Iniciar</strong> y <strong>Abrir PrintStash</strong>.</li>
+    <li>En Pinokio, abre <strong>Download</strong>, pega <code>https://github.com/RafaelReyesCarmona/PrintStash-Slice</code> y pulsa <strong>Download</strong>.</li>
+    <li>Pulsa <strong>Next</strong> en los requisitos y después <strong>Install</strong>. Espera a que termine sin cerrar Pinokio; puede pedirte la contraseña de tu usuario de Linux.</li>
+    <li>Pulsa <strong>Iniciar</strong>, después <strong>Abrir PrintStash</strong>, y crea la cuenta de administrador.</li>
   </ol>
-  <p class="fine">Detén la aplicación con <em>Stop</em> antes de cerrar Pinokio. Puerto, red y carpeta de datos se cambian en <em>Configure</em>: consulta el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#usar-con-pinokio">README</a>.</p>
+  <div class="grid shots three">
+    <figure class="shot"><a href="assets/pinokio-descargar.png"><img src="assets/pinokio-descargar.png" alt="Pestaña Download de Pinokio con la dirección del repositorio de PrintStash Slice" width="957" height="299" loading="lazy"></a><figcaption><strong>1.</strong> En <em>Download</em>, pega la dirección y pulsa <em>Download</em>.</figcaption></figure>
+    <figure class="shot"><a href="assets/pinokio-requisitos.png"><img src="assets/pinokio-requisitos.png" alt="Pantalla Requirements con Ubuntu 24.04 y el botón Next" width="757" height="445" loading="lazy"></a><figcaption><strong>2.</strong> Con Ubuntu 24.04 ya instalado, pulsa <em>Next</em>.</figcaption></figure>
+    <figure class="shot"><a href="assets/pinokio-instalar.png"><img src="assets/pinokio-instalar.png" alt="Pantalla Install de PrintStash Slice con los botones Customize e Install" width="879" height="703" loading="lazy"></a><figcaption><strong>3.</strong> Pulsa <em>Install</em>, sin cambiar nada más.</figcaption></figure>
+    <figure class="shot"><a href="assets/pinokio-progreso.png"><img src="assets/pinokio-progreso.png" alt="Terminal de Pinokio descargando uv, Node.js, OrcaSlicer y los perfiles" width="1920" height="966" loading="lazy"></a><figcaption><strong>4.</strong> Descarga OrcaSlicer y los perfiles.</figcaption></figure>
+    <figure class="shot"><a href="assets/pinokio-dependencias.png"><img src="assets/pinokio-dependencias.png" alt="Terminal de Pinokio instalando las dependencias de Python" width="1920" height="966" loading="lazy"></a><figcaption><strong>5.</strong> Instala las dependencias y compila la interfaz.</figcaption></figure>
+    <figure class="shot"><a href="assets/pinokio-instalado.png"><img src="assets/pinokio-instalado.png" alt="Terminal de Pinokio con el mensaje PRINTSTASH-READY instalado" width="1920" height="966" loading="lazy"></a><figcaption><strong>6.</strong> Termina con <code>PRINTSTASH-READY instalado</code>.</figcaption></figure>
+    <figure class="shot"><a href="assets/pinokio-acceso.png"><img src="assets/pinokio-acceso.png" alt="Pantalla de acceso de PrintStash Slice dentro de Pinokio" width="1920" height="966" loading="lazy"></a><figcaption><strong>7.</strong> Pulsa <em>Iniciar</em> y <em>Abrir PrintStash</em>.</figcaption></figure>
+    <figure class="shot"><a href="assets/pinokio-biblioteca.png"><img src="assets/pinokio-biblioteca.png" alt="Un modelo de la biblioteca abierto dentro de Pinokio" width="1920" height="966" loading="lazy"></a><figcaption><strong>8.</strong> Tu biblioteca, dentro de Pinokio.</figcaption></figure>
+    <figure class="shot"><a href="assets/pinokio-menu.png"><img src="assets/pinokio-menu.png" alt="Menú de PrintStash Slice en My Apps, con la aplicación en marcha" width="1920" height="966" loading="lazy"></a><figcaption><strong>9.</strong> En <em>My Apps</em>, abre la aplicación o detenla con <em>Stop</em>.</figcaption></figure>
+  </div>
+  <div class="split">
+    <div class="copy">
+      <p><strong>Ajustes.</strong> Puerto, red y carpeta de datos se cambian en <em>Settings</em>, en el menú de la aplicación. Pulsa <em>Save</em>; se aplican en el siguiente arranque. Cada valor está explicado en el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#usar-con-pinokio">README</a>.</p>
+      <p>Detén la aplicación con <em>Stop</em> antes de cerrar Pinokio.</p>
+    </div>
+    <figure class="shot"><a href="assets/pinokio-settings.png"><img src="assets/pinokio-settings.png" alt="Settings de PrintStash Slice en Pinokio, con el puerto, la red y la distribución" width="1920" height="940" loading="lazy"></a><figcaption>Settings, después de instalar.</figcaption></figure>
+  </div>
   <div class="callout"><strong>Sin Docker no se incluye</strong> la pasarela de vídeo de las cámaras, el conversor de BGCODE ni los módulos acelerados de la imagen. Es un prototipo probado en Ubuntu 24.04; en Windows con WSL2 ha tenido muy poca validación.</div>
 
   <h3 class="method" id="cambiar">Pasar tu biblioteca de una instalación a otra</h3>

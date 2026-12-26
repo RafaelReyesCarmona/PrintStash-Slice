@@ -121,8 +121,8 @@ Ambos comparten el volumen `printstash` (`/data`). El primero se conecta al segu
 Notas importantes:
 
 - **Solo AMD64.** El motor de OrcaSlicer y el módulo de StepWeave están compilados para `x86_64`.
-- **`latest` sigue a `main`:** las imágenes se reconstruyen en cada push a `main` y pueden incluir cambios sin
-  publicar. Para una instalación estable, fija una versión concreta de la imagen (por *digest*) en tu Compose.
+- **`latest` sale de `main`:** las imágenes se publican a mano, no con cada cambio, así que pueden ir por detrás de
+  `main` e incluir cambios sin versión publicada. Para una instalación estable, fija una versión concreta de la imagen (por *digest*) en tu Compose.
   **Este proyecto está en constante actualización**: consulta [cómo actualizar las imágenes](#mantener-las-imágenes-actualizadas).
 - **Cierra el puerto del worker.** El servicio `orca-worker` no tiene autenticación y publica el `8001` en el
   anfitrión. PrintStash lo alcanza por la red interna de Docker, así que puedes eliminar el bloque `ports:` del
@@ -139,7 +139,7 @@ Para opciones avanzadas (PostgreSQL, almacenamiento remoto, SSO, puertos) consul
 
 > [!WARNING]
 > **PrintStash Slice está en constante actualización.** Se corrigen errores y se añaden funciones con frecuencia, y
-> las imágenes `latest` se reconstruyen en cada cambio de `main`. **Se recomienda actualizar las imágenes Docker
+> las imágenes `latest` se vuelven a publicar cada cierto tiempo. **Se recomienda actualizar las imágenes Docker
 > con regularidad**, siempre **las dos a la vez** (`printstash` y `orca-worker`): comparten el volumen y el formato
 > del laminado, y una versión nueva de una con la antigua de la otra puede fallar. Los datos viven en el volumen
 > `printstash`, así que actualizar las imágenes no los borra.
@@ -282,12 +282,50 @@ Abre **<http://localhost:3030>** (en WSL2, desde el navegador de Windows) y crea
 No funciona en Mac ni en ARM.
 
 1. **Solo en Windows:** abre PowerShell, ejecuta `wsl --install -d Ubuntu-24.04`, reinicia si lo pide y crea tu usuario de Ubuntu.
-2. En Pinokio, elige descargar desde una URL y pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice`.
-3. Pulsa **Instalar**. En Linux puede pedirte la contraseña en el terminal, para los paquetes del sistema.
-4. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Para abrir un laminador de
-   escritorio usa mejor **Abrir en el navegador**.
+2. En Pinokio, abre la pestaña **Download**, pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice` y pulsa **Download**:
 
-En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranque:
+   ![Pestaña Download de Pinokio con la dirección del repositorio](screenshots/25-pinokio_descargar.png)
+
+3. En **Requirements**, pulsa **Next** si ya tienes Ubuntu 24.04. El botón **Install** de esa pantalla solo abre la guía
+   de Microsoft para instalar WSL2; en Linux no lo necesitas:
+
+   ![Requisitos: Ubuntu 24.04, en Windows con WSL2](screenshots/26-pinokio_requisitos.png)
+
+4. Pulsa **Install**. No hace falta cambiar nada en **Customize** ni activar **Protection**:
+
+   ![Pantalla Install de PrintStash Slice en Pinokio](screenshots/27-pinokio_instalar.png)
+
+5. Espera a que termine. Mientras aparezca **Instalando** en el menú, no cierres Pinokio. Puede pedirte en el terminal la
+   contraseña de tu usuario de Linux, para los paquetes del sistema. Primero descarga OrcaSlicer y los perfiles:
+
+   ![Descarga de uv, Node.js, OrcaSlicer y los perfiles](screenshots/28-pinokio_progreso.png)
+
+   Después instala las dependencias y compila la interfaz:
+
+   ![Instalación de las dependencias del backend](screenshots/29-pinokio_dependencias.png)
+
+   Ha terminado cuando el terminal muestra `PRINTSTASH-READY instalado`. Los avisos amarillos sobre el tamaño de los
+   archivos (*Some chunks are larger than 500 kB*) son normales:
+
+   ![Fin de la instalación, con el mensaje PRINTSTASH-READY instalado](screenshots/30-pinokio_instalado.png)
+
+6. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Las siguientes veces verás la
+   pantalla de acceso:
+
+   ![PrintStash Slice abierto dentro de Pinokio, en la pantalla de acceso](screenshots/31-pinokio_acceso.png)
+
+   Ya puedes subir modelos y laminarlos. Para abrir un laminador de escritorio usa mejor **Abrir en el navegador**:
+
+   ![Un modelo de la biblioteca abierto dentro de Pinokio](screenshots/32-pinokio_biblioteca.png)
+
+Desde **My Apps**, el botón de lista de PrintStash Slice reúne las mismas opciones, y **Stop** lo detiene:
+
+![Menú de PrintStash Slice en My Apps, con la aplicación en marcha](screenshots/33-pinokio_menu.png)
+
+En **Settings**, en el menú de la aplicación, puedes cambiar estos valores. Pulsa **Save** para guardarlos; se aplican
+en el siguiente arranque:
+
+![Settings de PrintStash Slice en Pinokio, con el puerto, la red y la distribución](screenshots/34-pinokio_settings.png)
 
 | Variable | Por defecto | Qué controla |
 | --- | --- | --- |
@@ -337,7 +375,7 @@ notificaciones y otros servicios. Tampoco incluye los perfiles propios de OrcaSl
    sudo mkdir /data && sudo tar xzf printstash-datos.tar.gz -C /data && sudo chown -R "$(id -u):$(id -g)" /data
    ```
 
-3. Pon `PRINTSTASH_DATA=/data` en **Configure** de Pinokio, o delante de `bash native/start.sh`, y arranca.
+3. Pon `PRINTSTASH_DATA=/data` en **Settings** de la aplicación en Pinokio, o delante de `bash native/start.sh`, y arranca.
    Entra con tu usuario y contraseña de Docker.
 
 El volumen de Docker no se modifica. No uses las dos instalaciones a la vez: desde ese momento son bibliotecas distintas.

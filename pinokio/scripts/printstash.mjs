@@ -98,7 +98,7 @@ async function requireFreePort(settings) {
     if (await portIsFree(settings)) return
     await sleep(500)
   }
-  throw new LauncherError(`El puerto ${settings.port} está ocupado. Cambia PRINTSTASH_PORT en «Configure».`)
+  throw new LauncherError(`El puerto ${settings.port} está ocupado. Cambia PRINTSTASH_PORT en «Settings».`)
 }
 
 function install(settings) {

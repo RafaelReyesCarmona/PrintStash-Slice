@@ -142,6 +142,7 @@ class TestStart:
             result = run("start", PRINTSTASH_PORT=port)
 
         assert f"PRINTSTASH-FALLO: El puerto {port}" in result.stderr
+        assert "Cambia PRINTSTASH_PORT en «Settings»" in result.stderr
 
     def test_uses_the_chosen_data_folder(self, run: Run, calls: Path):
         run("start", PRINTSTASH_DATA="/data")

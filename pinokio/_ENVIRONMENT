@@ -1,0 +1,11 @@
+# Puerto local de PrintStash Slice.
+PRINTSTASH_PORT=3030
+
+# 127.0.0.1: solo este equipo. 0.0.0.0: toda la red local.
+# Crea la cuenta de administrador antes de abrirlo a la red: la primera cuenta es la administradora.
+PRINTSTASH_BIND=127.0.0.1
+
+# Proyecto de Docker Compose; los datos viven en el volumen <proyecto>_printstash.
+# Para usar los datos de una instalación con Docker anterior, pon su nombre de proyecto
+# (lo muestra "docker compose ls -a") y detenla antes de iniciar esta.
+PRINTSTASH_PROJECT=printstash-pinokio

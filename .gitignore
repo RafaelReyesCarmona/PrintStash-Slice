@@ -153,3 +153,15 @@ screenshots/gif-frames/
 # TanStack Router regenerates this tree for dev, tests, and typechecking.
 frontend/src/routeTree.gen.ts
 frontend/.tanstack/
+
+# Pinokio writes its state, logs and agent files next to the launcher scripts.
+/pinokio/*
+!/pinokio/_ENVIRONMENT
+!/pinokio/icon.png
+!/pinokio/install.js
+!/pinokio/pinokio.js
+!/pinokio/scripts/
+!/pinokio/start.js
+!/pinokio/stop.js
+!/pinokio/uninstall.js
+!/pinokio/update.js

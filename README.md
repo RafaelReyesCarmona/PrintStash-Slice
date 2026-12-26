@@ -83,6 +83,31 @@ Para opciones avanzadas (PostgreSQL, almacenamiento remoto, SSO, puertos) consul
 [guía de instalación del proyecto original](https://www.printstash.org/es/docs/getting-started/installation/) y
 [`docker-compose.advanced.yml`](./docker-compose.advanced.yml).
 
+### Usar con Pinokio
+
+[Pinokio](https://pinokio.co/) instala, arranca y detiene PrintStash Slice con botones, sin escribir comandos. Usa las
+mismas imágenes Docker, así que **necesitas Docker** ([Docker Desktop](https://docs.docker.com/get-started/get-docker/)
+en Windows, abierto y en modo de contenedores Linux) y un equipo **x86-64**. No funciona en Mac con Apple Silicon ni en ARM.
+
+1. En Pinokio, elige descargar desde una URL y pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice`.
+2. Pulsa **Instalar** para descargar las imágenes y después **Iniciar**.
+3. Pulsa **Abrir PrintStash** y crea la cuenta de administrador. Para abrir un laminador de escritorio usa mejor
+   **Abrir en el navegador**.
+
+En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranque:
+
+| Variable | Por defecto | Qué controla |
+| --- | --- | --- |
+| `PRINTSTASH_PORT` | `3030` | Puerto local |
+| `PRINTSTASH_BIND` | `127.0.0.1` | `0.0.0.0` lo abre a la red local (crea antes la cuenta de administrador) |
+| `PRINTSTASH_PROJECT` | `printstash-pinokio` | Proyecto de Compose; los datos están en el volumen `<proyecto>_printstash` |
+
+- **Ya lo usas con Docker:** Pinokio empieza con una biblioteca vacía. Para usar la que tienes, haz una copia de
+  seguridad, detén esa instalación y pon su nombre de proyecto (`docker compose ls -a`) en `PRINTSTASH_PROJECT`.
+- **Detén la aplicación con *Stop* antes de cerrar Pinokio.** Si cierras Pinokio directamente, los contenedores siguen en marcha.
+- **Actualizar** trae la última versión del repositorio y de las dos imágenes. Haz antes una copia de seguridad.
+- **Desinstalar** elimina los contenedores y conserva los datos. Hazlo antes de borrar la aplicación en Pinokio.
+
 ### Mantener las imágenes actualizadas
 
 > [!WARNING]

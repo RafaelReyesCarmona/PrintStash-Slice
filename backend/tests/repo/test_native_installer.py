@@ -50,7 +50,9 @@ def run(tmp_path: Path, home: Path) -> Run:
 
 
 class TestGuards:
-    @pytest.mark.parametrize("script", ["install.sh", "start.sh", "stop.sh"])
+    @pytest.mark.parametrize(
+        "script", ["install.sh", "start.sh", "stop.sh", "uninstall.sh"]
+    )
     def test_refuses_to_run_as_root(self, run: Run, home: Path, script: str):
         result = run(script, FAKE_UID="0")
 
@@ -95,3 +97,17 @@ class TestStop:
             assert result.returncode == 0
             assert other.poll() is None
             other.kill()
+
+
+class TestUninstall:
+    def test_keeps_only_what_belongs_to_the_user(self, run: Run, home: Path):
+        for part in ("app", "tools", "data"):
+            (home / part).mkdir(parents=True)
+        (home / "stepweave_bricklayers.py").touch()
+
+        run("uninstall.sh")
+
+        assert sorted(entry.name for entry in home.iterdir()) == [
+            "data",
+            "stepweave_bricklayers.py",
+        ]

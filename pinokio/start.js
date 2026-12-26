@@ -2,8 +2,8 @@ const path = require("path")
 
 module.exports = {
   daemon: true,
-  // Pinokio solo mata su terminal; los contenedores pertenecen a Docker y
-  // seguirían en marcha si «Stop» no los detuviera aquí.
+  // Pinokio mata su terminal sin avisar; «Stop» debe esperar aquí a que la API
+  // cierre la base de datos, también dentro de WSL2.
   on: { stop: { uri: path.resolve(__dirname, "stop.js") } },
   run: [{
     method: "shell.run",

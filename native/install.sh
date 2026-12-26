@@ -34,6 +34,15 @@ check_system() {
   fi
 }
 
+# En WSL, Windows ya da acceso a root sin contraseña al dueño de la distribución.
+as_root() {
+  if [ -n "${WSL_DISTRO_NAME:-}" ] && wsl.exe -d "$WSL_DISTRO_NAME" -u root --exec true </dev/null &>/dev/null; then
+    wsl.exe -d "$WSL_DISTRO_NAME" -u root --exec "$@"
+  else
+    sudo "$@"
+  fi
+}
+
 install_packages() {
   local missing=() package
   for package in "${APT_PACKAGES[@]}"; do
@@ -44,10 +53,10 @@ install_packages() {
   # nginx-light activa su propio servicio en el puerto 80 si es él quien lo instala.
   local nginx_is_new=0
   [[ " ${missing[*]} " == *" nginx-light "* ]] && ! command -v nginx >/dev/null && nginx_is_new=1
-  sudo apt-get update
-  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
+  as_root apt-get update
+  as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
   if [ "$nginx_is_new" = 1 ] && [ -d /run/systemd/system ]; then
-    sudo systemctl disable --now nginx
+    as_root systemctl disable --now nginx
   fi
 }
 

@@ -1,8 +1,8 @@
-"""The Pinokio launcher drives the default Compose stack without losing data.
+"""The Pinokio launcher drives the Docker-free scripts on Linux and in WSL2.
 
 Pinokio reads only terminal text, so `pinokio/scripts/printstash.mjs` must turn
-Docker's exit codes into the lines its scripts wait for. These tests run the real
-script against a recording `docker` executable: no daemon or image is needed.
+exit codes into the lines its scripts wait for. These tests run the real helper
+against recording `native/*.sh` stand-ins: nothing is installed or started.
 """
 
 from __future__ import annotations
@@ -18,13 +18,24 @@ import pytest
 
 from tests.paths import REPO_ROOT
 
-FAKE_DOCKER = """#!/bin/sh
-echo "$PRINTSTASH_HTTP_PORT $*" >> "$DOCKER_CALLS"
-case " $* " in
-  *" info "*) echo "${FAKE_PLATFORM-linux/x86_64}" ;;
-  *" ${FAKE_FAILURE:-none} "*) exit 1 ;;
-esac
+FAKE_SCRIPT = """#!/bin/bash
+echo "${0##*/} $PRINTSTASH_BIND:$PRINTSTASH_PORT data=${XDG_DATA_HOME:-default}" >> "$HOME/calls"
+[ ! -e "$HOME/fail-${0##*/}" ]
 """
+
+# Answers `id -u` and runs everything after --exec, like wsl.exe.
+FAKE_WSL = """#!/bin/bash
+echo "wsl $*" >> "$HOME/calls"
+[ "$2" = "${FAKE_DISTRO:-Ubuntu-24.04}" ] || exit 1
+while [ "$1" != --exec ]; do shift; done
+shift
+if [ "$1" = id ]; then echo "${FAKE_UID:-1000}"; exit; fi
+exec "$@"
+"""
+
+AS_WINDOWS = (
+    "data:text/javascript,Object.defineProperty(process,'platform',{value:'win32'})"
+)
 
 Run = Callable[..., subprocess.CompletedProcess[str]]
 
@@ -35,28 +46,41 @@ def launcher(tmp_path: Path) -> Path:
     (target / "scripts").mkdir(parents=True)
     source = REPO_ROOT / "pinokio" / "scripts" / "printstash.mjs"
     shutil.copy(source, target / "scripts")
+    native = target.parent / "native"
+    native.mkdir()
+    for script in ("install.sh", "start.sh", "stop.sh", "uninstall.sh"):
+        (native / script).write_text(FAKE_SCRIPT)
     return target
 
 
 @pytest.fixture
 def calls(tmp_path: Path) -> Path:
-    return tmp_path / "calls"
+    path = tmp_path / "calls"
+    path.touch()
+    return path
 
 
 @pytest.fixture
 def run(tmp_path: Path, launcher: Path, calls: Path) -> Run:
-    docker = tmp_path / "bin" / "docker"
-    docker.parent.mkdir()
-    docker.write_text(FAKE_DOCKER)
-    docker.chmod(0o755)
+    wsl = tmp_path / "bin" / "wsl.exe"
+    wsl.parent.mkdir()
+    wsl.write_text(FAKE_WSL)
+    wsl.chmod(0o755)
 
-    def _run(command: str, **environment: str) -> subprocess.CompletedProcess[str]:
+    def _run(
+        command: str, *, windows: bool = False, **environment: str
+    ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            ["node", "scripts/printstash.mjs", command],
+            [
+                "node",
+                *(["--import", AS_WINDOWS] if windows else []),
+                "scripts/printstash.mjs",
+                command,
+            ],
             cwd=launcher,
             env={
-                "PATH": f"{docker.parent}{os.pathsep}{os.environ['PATH']}",
-                "DOCKER_CALLS": str(calls),
+                "PATH": f"{wsl.parent}{os.pathsep}{os.environ['PATH']}",
+                "HOME": str(tmp_path),
                 "PRINTSTASH_PORT": str(_free_port()),
                 **environment,
             },
@@ -75,61 +99,69 @@ def _free_port() -> int:
 
 
 class TestInstall:
-    def test_marks_a_completed_download_as_installed(self, run: Run, launcher: Path):
-        run("pull")
+    def test_marks_a_completed_install(self, run: Run, launcher: Path):
+        run("install")
 
         assert (launcher / ".installed").exists()
 
-    def test_leaves_a_failed_download_uninstalled(self, run: Run, launcher: Path):
+    def test_leaves_a_failed_install_unmarked(
+        self, run: Run, launcher: Path, tmp_path: Path
+    ):
         (launcher / ".installed").touch()
+        (tmp_path / "fail-install.sh").touch()
 
-        run("pull", FAKE_FAILURE="pull")
+        result = run("install")
 
+        assert "PRINTSTASH-FALLO: " in result.stderr
         assert not (launcher / ".installed").exists()
 
-    @pytest.mark.parametrize("platform", ["linux/aarch64", "windows/x86_64", ""])
-    def test_refuses_an_unusable_docker(self, run: Run, calls: Path, platform: str):
-        run("pull", FAKE_PLATFORM=platform)
+    def test_keeps_the_library_out_of_the_pinokio_cache(self, run: Run, calls: Path):
+        run("install", XDG_DATA_HOME="/pinokio/cache/XDG_DATA_HOME")
 
-        assert " pull" not in calls.read_text()
+        assert calls.read_text().rstrip().endswith("data=default")
 
 
 class TestStart:
-    def test_reports_the_address_pinokio_opens(self, run: Run):
-        port = str(_free_port())
+    def test_ends_a_leftover_session_first(self, run: Run, calls: Path):
+        run("start")
 
-        result = run("start", PRINTSTASH_PORT=port)
+        scripts = [line.split()[0] for line in calls.read_text().splitlines()]
+        assert scripts == ["stop.sh", "start.sh"]
 
-        assert f"PRINTSTASH-READY http://localhost:{port}" in result.stdout
-
-    def test_publishes_only_on_this_computer_by_default(self, run: Run, calls: Path):
+    def test_listens_only_on_this_computer_by_default(self, run: Run, calls: Path):
         port = str(_free_port())
 
         run("start", PRINTSTASH_PORT=port)
 
-        assert f"127.0.0.1:{port} compose -p printstash-pinokio up" in calls.read_text()
+        assert f"start.sh 127.0.0.1:{port}" in calls.read_text()
 
     def test_reports_an_occupied_port(self, run: Run):
-        with socket.socket() as occupied:
-            occupied.bind(("127.0.0.1", 0))
-            occupied.listen()
+        with socket.create_server(("127.0.0.1", 0)) as occupied:
             port = str(occupied.getsockname()[1])
 
             result = run("start", PRINTSTASH_PORT=port)
 
         assert f"PRINTSTASH-FALLO: El puerto {port}" in result.stderr
 
-    def test_stops_the_containers_of_a_failed_start(self, run: Run, calls: Path):
-        run("start", FAKE_FAILURE="up")
 
-        assert calls.read_text().rstrip().endswith(" stop")
+class TestWindows:
+    def test_runs_the_scripts_inside_wsl(self, run: Run, launcher: Path, calls: Path):
+        run("install", windows=True)
 
+        recorded = calls.read_text()
+        assert f"wsl -d Ubuntu-24.04 --cd {launcher.parent} --exec env" in recorded
+        assert "install.sh 127.0.0.1:" in recorded
 
-class TestUninstall:
-    def test_keeps_the_data_volume(self, run: Run, calls: Path):
-        run("uninstall")
+    def test_explains_how_to_add_the_missing_distribution(self, run: Run):
+        result = run("install", windows=True, FAKE_DISTRO="Debian")
 
-        assert calls.read_text().rstrip().endswith("compose -p printstash-pinokio down")
+        assert "wsl --install -d Ubuntu-24.04" in result.stderr
+
+    def test_asks_for_a_normal_user(self, run: Run, calls: Path):
+        result = run("install", windows=True, FAKE_UID="0")
+
+        assert "crea tu usuario" in result.stderr
+        assert "install.sh" not in calls.read_text()
 
 
 class TestRepository:

@@ -1,4 +1,4 @@
-# Rutas y ajustes que comparten install.sh, start.sh y stop.sh.
+# Rutas y ajustes que comparten los scripts de esta carpeta.
 set -euo pipefail
 
 # Dentro del disco de Linux: en WSL2, /mnt/c es lento y no conserva permisos ni

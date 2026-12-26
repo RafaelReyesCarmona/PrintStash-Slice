@@ -1,11 +1,12 @@
-# Puerto local de PrintStash Slice.
+# Puerto local de PrintStash Slice. Usa también los dos siguientes (3031 y 3032).
 PRINTSTASH_PORT=3030
 
-# 127.0.0.1: solo este equipo. 0.0.0.0: toda la red local.
+# 127.0.0.1: solo este equipo. 0.0.0.0: toda la red local (en WSL2 depende de su configuración de red).
 # Crea la cuenta de administrador antes de abrirlo a la red: la primera cuenta es la administradora.
 PRINTSTASH_BIND=127.0.0.1
 
-# Proyecto de Docker Compose; los datos viven en el volumen <proyecto>_printstash.
-# Para usar los datos de una instalación con Docker anterior, pon su nombre de proyecto
-# (lo muestra "docker compose ls -a") y detenla antes de iniciar esta.
-PRINTSTASH_PROJECT=printstash-pinokio
+# Solo en Windows: distribución de WSL2 donde se instala ("wsl -l" las muestra).
+PRINTSTASH_DISTRO=Ubuntu-24.04
+
+# Ruta dentro de Linux a tu propio OrcaSlicer. Vacío: se descarga el del proyecto.
+ORCA_BIN=

@@ -104,34 +104,38 @@ Abre **<http://localhost:3030>** (en WSL2, desde el navegador de Windows) y crea
 - **Tu propio OrcaSlicer:** `ORCA_BIN=/ruta/a/OrcaSlicer.AppImage bash native/install.sh`. Debe ser la versión de Linux.
 - **Datos:** están en `~/.local/share/printstash-slice/data`. Haz una copia de seguridad antes de actualizar.
 - **Actualizar:** detén la aplicación, ejecuta `git pull` y repite `bash native/install.sh`.
+- **Desinstalar:** `bash native/uninstall.sh` quita el programa y conserva los datos.
 - **Puerto y red:** `PRINTSTASH_PORT=3040` cambia el puerto (usa también los dos siguientes) y
   `PRINTSTASH_BIND=0.0.0.0` abre la aplicación a la red local. Indícalos al ejecutar `native/start.sh`.
 - **No incluye** la pasarela de vídeo de las cámaras, el conversor de BGCODE ni los módulos acelerados de la imagen Docker.
 
 ### Usar con Pinokio
 
-[Pinokio](https://pinokio.co/) instala, arranca y detiene PrintStash Slice con botones, sin escribir comandos. Usa las
-mismas imágenes Docker, así que **necesitas Docker** ([Docker Desktop](https://docs.docker.com/get-started/get-docker/)
-en Windows, abierto y en modo de contenedores Linux) y un equipo **x86-64**. No funciona en Mac con Apple Silicon ni en ARM.
+[Pinokio](https://pinokio.co/) instala, arranca y detiene PrintStash Slice con botones, **sin Docker**. Usa el
+[instalador para Linux y WSL2](#instalar-sin-docker-en-linux-o-wsl2-prototipo), con sus mismos requisitos y límites.
+No funciona en Mac ni en ARM.
 
-1. En Pinokio, elige descargar desde una URL y pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice`.
-2. Pulsa **Instalar** para descargar las imágenes y después **Iniciar**.
-3. Pulsa **Abrir PrintStash** y crea la cuenta de administrador. Para abrir un laminador de escritorio usa mejor
-   **Abrir en el navegador**.
+1. **Solo en Windows:** abre PowerShell, ejecuta `wsl --install -d Ubuntu-24.04`, reinicia si lo pide y crea tu usuario de Ubuntu.
+2. En Pinokio, elige descargar desde una URL y pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice`.
+3. Pulsa **Instalar**. En Linux puede pedirte la contraseña en el terminal, para los paquetes del sistema.
+4. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Para abrir un laminador de
+   escritorio usa mejor **Abrir en el navegador**.
 
 En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranque:
 
 | Variable | Por defecto | Qué controla |
 | --- | --- | --- |
-| `PRINTSTASH_PORT` | `3030` | Puerto local |
+| `PRINTSTASH_PORT` | `3030` | Puerto local; usa también los dos siguientes |
 | `PRINTSTASH_BIND` | `127.0.0.1` | `0.0.0.0` lo abre a la red local (crea antes la cuenta de administrador) |
-| `PRINTSTASH_PROJECT` | `printstash-pinokio` | Proyecto de Compose; los datos están en el volumen `<proyecto>_printstash` |
+| `PRINTSTASH_DISTRO` | `Ubuntu-24.04` | Distribución de WSL2, solo en Windows |
+| `ORCA_BIN` | vacío | Ruta dentro de Linux a tu propio OrcaSlicer; se aplica también al instalar |
 
-- **Ya lo usas con Docker:** Pinokio empieza con una biblioteca vacía. Para usar la que tienes, haz una copia de
-  seguridad, detén esa instalación y pon su nombre de proyecto (`docker compose ls -a`) en `PRINTSTASH_PROJECT`.
-- **Detén la aplicación con *Stop* antes de cerrar Pinokio.** Si cierras Pinokio directamente, los contenedores siguen en marcha.
-- **Actualizar** trae la última versión del repositorio y de las dos imágenes. Haz antes una copia de seguridad.
-- **Desinstalar** elimina los contenedores y conserva los datos. Hazlo antes de borrar la aplicación en Pinokio.
+- **Datos:** están dentro de Linux, en `~/.local/share/printstash-slice/data`, y no en la carpeta de Pinokio. En
+  Windows, eliminar la distribución de WSL2 también los borra.
+- **Detén la aplicación con *Stop* antes de cerrar Pinokio.**
+- **Actualizar** trae la última versión del repositorio y repite la instalación. Haz antes una copia de seguridad.
+- **Desinstalar** quita el programa y conserva los datos. Hazlo antes de borrar la aplicación en Pinokio.
+- **Ya lo usas con Docker:** esta instalación empieza con una biblioteca vacía y no toca la de Docker.
 
 ### Mantener las imágenes actualizadas
 

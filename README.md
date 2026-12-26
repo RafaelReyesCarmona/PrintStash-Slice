@@ -282,50 +282,47 @@ Abre **<http://localhost:3030>** (en WSL2, desde el navegador de Windows) y crea
 No funciona en Mac ni en ARM.
 
 1. **Solo en Windows:** abre PowerShell, ejecuta `wsl --install -d Ubuntu-24.04`, reinicia si lo pide y crea tu usuario de Ubuntu.
-2. En Pinokio, abre la pestaña **Download**, pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice` y pulsa **Download**:
-
-   ![Pestaña Download de Pinokio con la dirección del repositorio](screenshots/25-pinokio_descargar.png)
-
+2. En Pinokio, abre la pestaña **Download**, pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice` y pulsa **Download**.
 3. En **Requirements**, pulsa **Next** si ya tienes Ubuntu 24.04. El botón **Install** de esa pantalla solo abre la guía
-   de Microsoft para instalar WSL2; en Linux no lo necesitas:
-
-   ![Requisitos: Ubuntu 24.04, en Windows con WSL2](screenshots/26-pinokio_requisitos.png)
-
-4. Pulsa **Install**. No hace falta cambiar nada en **Customize** ni activar **Protection**:
-
-   ![Pantalla Install de PrintStash Slice en Pinokio](screenshots/27-pinokio_instalar.png)
-
+   de Microsoft para instalar WSL2; en Linux no lo necesitas.
+4. Pulsa **Install**. No hace falta cambiar nada en **Customize** ni activar **Protection**.
 5. Espera a que termine. Mientras aparezca **Instalando** en el menú, no cierres Pinokio. Puede pedirte en el terminal la
-   contraseña de tu usuario de Linux, para los paquetes del sistema. Primero descarga OrcaSlicer y los perfiles:
+   contraseña de tu usuario de Linux, para los paquetes del sistema. Ha terminado cuando el terminal muestra
+   `PRINTSTASH-READY instalado`. Los avisos amarillos sobre el tamaño de los archivos (*Some chunks are larger than
+   500 kB*) son normales.
+6. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador.
 
-   ![Descarga de uv, Node.js, OrcaSlicer y los perfiles](screenshots/28-pinokio_progreso.png)
+Pulsa cualquier captura para verla a tamaño completo:
 
-   Después instala las dependencias y compila la interfaz:
+<table>
+  <tr>
+    <td width="33%" valign="top"><a href="screenshots/25-pinokio_descargar.png"><img src="screenshots/25-pinokio_descargar.png" alt="Pestaña Download de Pinokio con la dirección del repositorio"></a><br><b>Paso 2.</b> Pega la dirección en <b>Download</b>.</td>
+    <td width="33%" valign="top"><a href="screenshots/26-pinokio_requisitos.png"><img src="screenshots/26-pinokio_requisitos.png" alt="Requisitos: Ubuntu 24.04, en Windows con WSL2"></a><br><b>Paso 3.</b> Con Ubuntu 24.04 instalado, pulsa <b>Next</b>.</td>
+    <td width="33%" valign="top"><a href="screenshots/27-pinokio_instalar.png"><img src="screenshots/27-pinokio_instalar.png" alt="Pantalla Install de PrintStash Slice en Pinokio"></a><br><b>Paso 4.</b> Pulsa <b>Install</b>.</td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><a href="screenshots/28-pinokio_progreso.png"><img src="screenshots/28-pinokio_progreso.png" alt="Descarga de uv, Node.js, OrcaSlicer y los perfiles"></a><br><b>Paso 5.</b> Descarga OrcaSlicer y los perfiles.</td>
+    <td width="33%" valign="top"><a href="screenshots/29-pinokio_dependencias.png"><img src="screenshots/29-pinokio_dependencias.png" alt="Instalación de las dependencias del backend"></a><br><b>Paso 5.</b> Instala las dependencias y compila la interfaz.</td>
+    <td width="33%" valign="top"><a href="screenshots/30-pinokio_instalado.png"><img src="screenshots/30-pinokio_instalado.png" alt="Fin de la instalación, con el mensaje PRINTSTASH-READY instalado"></a><br><b>Paso 5.</b> Termina con <code>PRINTSTASH-READY instalado</code>.</td>
+  </tr>
+</table>
 
-   ![Instalación de las dependencias del backend](screenshots/29-pinokio_dependencias.png)
+Ya puedes subir modelos y laminarlos. Para abrir un laminador de escritorio usa mejor **Abrir en el navegador**. Desde
+**My Apps** tienes las mismas opciones:
 
-   Ha terminado cuando el terminal muestra `PRINTSTASH-READY instalado`. Los avisos amarillos sobre el tamaño de los
-   archivos (*Some chunks are larger than 500 kB*) son normales:
-
-   ![Fin de la instalación, con el mensaje PRINTSTASH-READY instalado](screenshots/30-pinokio_instalado.png)
-
-6. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Las siguientes veces verás la
-   pantalla de acceso:
-
-   ![PrintStash Slice abierto dentro de Pinokio, en la pantalla de acceso](screenshots/31-pinokio_acceso.png)
-
-   Ya puedes subir modelos y laminarlos. Para abrir un laminador de escritorio usa mejor **Abrir en el navegador**:
-
-   ![Un modelo de la biblioteca abierto dentro de Pinokio](screenshots/32-pinokio_biblioteca.png)
-
-Desde **My Apps**, el botón de lista de PrintStash Slice reúne las mismas opciones, y **Stop** lo detiene:
-
-![Menú de PrintStash Slice en My Apps, con la aplicación en marcha](screenshots/33-pinokio_menu.png)
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="screenshots/31-pinokio_acceso.png"><img src="screenshots/31-pinokio_acceso.png" alt="PrintStash Slice abierto dentro de Pinokio, en la pantalla de acceso"></a><br><b>Acceso.</b> Lo que verás al abrirlo las siguientes veces.</td>
+    <td width="50%" valign="top"><a href="screenshots/32-pinokio_biblioteca.png"><img src="screenshots/32-pinokio_biblioteca.png" alt="Un modelo de la biblioteca abierto dentro de Pinokio"></a><br><b>Biblioteca.</b> Tus modelos, dentro de Pinokio.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="screenshots/33-pinokio_menu.png"><img src="screenshots/33-pinokio_menu.png" alt="Menú de PrintStash Slice en My Apps, con la aplicación en marcha"></a><br><b>My Apps.</b> El botón de lista abre el menú, y <b>Stop</b> detiene la aplicación.</td>
+    <td width="50%" valign="top"><a href="screenshots/34-pinokio_settings.png"><img src="screenshots/34-pinokio_settings.png" alt="Settings de PrintStash Slice en Pinokio, con el puerto, la red y la distribución"></a><br><b>Settings.</b> Puerto, red, distribución y carpeta de datos.</td>
+  </tr>
+</table>
 
 En **Settings**, en el menú de la aplicación, puedes cambiar estos valores. Pulsa **Save** para guardarlos; se aplican
 en el siguiente arranque:
-
-![Settings de PrintStash Slice en Pinokio, con el puerto, la red y la distribución](screenshots/34-pinokio_settings.png)
 
 | Variable | Por defecto | Qué controla |
 | --- | --- | --- |
@@ -503,15 +500,29 @@ Cuando conecte, la verás en la lista con su estado y sus temperaturas:
 
 ### 2. Enviar el modelo a la impresora
 
-1. En la **Biblioteca**, selecciona el modelo. El panel lateral muestra la revisión con su tiempo, peso, altura de capa,
-   material y la impresora para la que se laminó.
-2. Elige la **revisión** y la **impresora**, y pulsa **Enviar a impresora**:
+1. Abre la ficha del modelo, entra en la pestaña **Impresión** y pulsa **Preparar impresión**.
+2. En el diálogo, comprueba la **revisión** y elige la impresora en **Destino**.
+3. Decide si la impresión empieza sola con la casilla **Iniciar después de cargar**, que está desactivada por defecto:
 
-   ![Ficha de MultiBenchy con la revisión 2, la impresora elegida y el botón Enviar a impresora](screenshots/36-impresoras_enviar.png)
+   | Casilla | Botón | Qué hace |
+   | --- | --- | --- |
+   | Sin marcar | **Enviar a impresora** | Solo envía el archivo. Después, inicia la impresión desde la impresora |
+   | Marcada | **Enviar e iniciar impresión** | Envía el archivo y la impresora empieza a imprimir |
 
-3. Para que empiece a imprimir, marca **Iniciar impresión inmediatamente** y pulsa **Enviar e iniciar impresión**. Esa
-   opción está desactivada por defecto: sin ella, el archivo solo se copia en la impresora. También puedes elegir
-   **Añadir a la cola**.
+<table>
+  <tr>
+    <td width="33%" valign="top"><a href="screenshots/40-impresion_ficha.png"><img src="screenshots/40-impresion_ficha.png" alt="Pestaña Impresión de la ficha de un modelo, con el botón Preparar impresión"></a><br><b>1.</b> En la ficha, <b>Impresión → Preparar impresión</b>.</td>
+    <td width="33%" valign="top"><a href="screenshots/41-impresion_enviar.png"><img src="screenshots/41-impresion_enviar.png" alt="Diálogo Preparar impresión con la casilla Iniciar después de cargar sin marcar y el botón Enviar a impresora"></a><br><b>2.</b> Sin marcar la casilla: <b>Enviar a impresora</b> solo envía el archivo.</td>
+    <td width="33%" valign="top"><a href="screenshots/42-impresion_iniciar.png"><img src="screenshots/42-impresion_iniciar.png" alt="Diálogo Preparar impresión con la casilla Iniciar después de cargar marcada y el botón Enviar e iniciar impresión"></a><br><b>3.</b> Con la casilla marcada: <b>Enviar e iniciar impresión</b>.</td>
+  </tr>
+</table>
+
+Con **Añadir a la cola**, en la parte superior del diálogo, el trabajo queda en la cola de impresión.
+
+También puedes hacerlo desde la **Biblioteca**: selecciona el modelo, elige la revisión y la impresora en el panel
+lateral y pulsa **Enviar a impresora**. Se abre un diálogo con las mismas opciones:
+
+![Ficha de MultiBenchy con la revisión 2, la impresora elegida y el botón Enviar a impresora](screenshots/36-impresoras_enviar.png)
 
 > [!WARNING]
 > Antes de iniciar, comprueba que la cama está libre y que el filamento cargado es el de la revisión. Envía solo G-code
@@ -521,7 +532,7 @@ Cuando conecte, la verás en la lista con su estado y sus temperaturas:
 
 1. Cuando una impresión salga bien, usa **Registrar resultado** en la ficha del modelo para anotarlo en su historial.
 2. Pulsa **Recomendar** en esa revisión. Desde entonces es la que aparece elegida al abrir el modelo.
-3. La próxima vez, selecciona el modelo y pulsa **Enviar a impresora**. Se envía el mismo G-code, con la misma altura de
+3. La próxima vez, pulsa **Preparar impresión** y elige la impresora. Se envía el mismo G-code, con la misma altura de
    capa, temperaturas, velocidades y relleno.
 
 Si pruebas otros ajustes, [lamina de nuevo](#laminar-con-orcaslicer-web) y adjunta el resultado: se guarda como otra

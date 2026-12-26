@@ -282,9 +282,34 @@ Abre **<http://localhost:3030>** (en WSL2, desde el navegador de Windows) y crea
 No funciona en Mac ni en ARM.
 
 1. **Solo en Windows:** abre PowerShell, ejecuta `wsl --install -d Ubuntu-24.04`, reinicia si lo pide y crea tu usuario de Ubuntu.
-2. En Pinokio, elige descargar desde una URL y pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice`.
-3. Pulsa **Instalar**. En Linux puede pedirte la contraseña en el terminal, para los paquetes del sistema.
-4. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Para abrir un laminador de
+2. En Pinokio, abre la pestaña **Download**, pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice` y pulsa **Download**:
+
+   ![Pestaña Download de Pinokio con la dirección del repositorio](screenshots/25-pinokio_descargar.png)
+
+3. En **Requirements**, pulsa **Next** si ya tienes Ubuntu 24.04. El botón **Install** de esa pantalla solo abre la guía
+   de Microsoft para instalar WSL2; en Linux no lo necesitas:
+
+   ![Requisitos: Ubuntu 24.04, en Windows con WSL2](screenshots/26-pinokio_requisitos.png)
+
+4. Pulsa **Install**. No hace falta cambiar nada en **Customize** ni activar **Protection**:
+
+   ![Pantalla Install de PrintStash Slice en Pinokio](screenshots/27-pinokio_instalar.png)
+
+5. Espera a que termine. Mientras aparezca **Instalando** en el menú, no cierres Pinokio. Puede pedirte en el terminal la
+   contraseña de tu usuario de Linux, para los paquetes del sistema. Primero descarga OrcaSlicer y los perfiles:
+
+   ![Descarga de uv, Node.js, OrcaSlicer y los perfiles](screenshots/28-pinokio_progreso.png)
+
+   Después instala las dependencias y compila la interfaz:
+
+   ![Instalación de las dependencias del backend](screenshots/29-pinokio_dependencias.png)
+
+   Ha terminado cuando el terminal muestra `PRINTSTASH-READY instalado`. Los avisos amarillos sobre el tamaño de los
+   archivos (*Some chunks are larger than 500 kB*) son normales:
+
+   ![Fin de la instalación, con el mensaje PRINTSTASH-READY instalado](screenshots/30-pinokio_instalado.png)
+
+6. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Para abrir un laminador de
    escritorio usa mejor **Abrir en el navegador**.
 
 En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranque:

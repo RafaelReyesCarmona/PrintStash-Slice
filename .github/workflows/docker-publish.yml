@@ -1,9 +1,7 @@
 name: Build and Publish Docker Images
 
 on:
-  push:
-    branches: [ "main", "master" ]
-  workflow_dispatch: # Permite lanzarlo manualmente desde la pestaña Actions
+  workflow_dispatch: # Solo manual, desde la pestaña Actions: un push a main no publica imágenes
 
 env:
   REGISTRY: ghcr.io

@@ -121,8 +121,8 @@ Ambos comparten el volumen `printstash` (`/data`). El primero se conecta al segu
 Notas importantes:
 
 - **Solo AMD64.** El motor de OrcaSlicer y el módulo de StepWeave están compilados para `x86_64`.
-- **`latest` sigue a `main`:** las imágenes se reconstruyen en cada push a `main` y pueden incluir cambios sin
-  publicar. Para una instalación estable, fija una versión concreta de la imagen (por *digest*) en tu Compose.
+- **`latest` sale de `main`:** las imágenes se publican a mano, no con cada cambio, así que pueden ir por detrás de
+  `main` e incluir cambios sin versión publicada. Para una instalación estable, fija una versión concreta de la imagen (por *digest*) en tu Compose.
   **Este proyecto está en constante actualización**: consulta [cómo actualizar las imágenes](#mantener-las-imágenes-actualizadas).
 - **Cierra el puerto del worker.** El servicio `orca-worker` no tiene autenticación y publica el `8001` en el
   anfitrión. PrintStash lo alcanza por la red interna de Docker, así que puedes eliminar el bloque `ports:` del
@@ -139,7 +139,7 @@ Para opciones avanzadas (PostgreSQL, almacenamiento remoto, SSO, puertos) consul
 
 > [!WARNING]
 > **PrintStash Slice está en constante actualización.** Se corrigen errores y se añaden funciones con frecuencia, y
-> las imágenes `latest` se reconstruyen en cada cambio de `main`. **Se recomienda actualizar las imágenes Docker
+> las imágenes `latest` se vuelven a publicar cada cierto tiempo. **Se recomienda actualizar las imágenes Docker
 > con regularidad**, siempre **las dos a la vez** (`printstash` y `orca-worker`): comparten el volumen y el formato
 > del laminado, y una versión nueva de una con la antigua de la otra puede fallar. Los datos viven en el volumen
 > `printstash`, así que actualizar las imágenes no los borra.
@@ -309,8 +309,18 @@ No funciona en Mac ni en ARM.
 
    ![Fin de la instalación, con el mensaje PRINTSTASH-READY instalado](screenshots/30-pinokio_instalado.png)
 
-6. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Para abrir un laminador de
-   escritorio usa mejor **Abrir en el navegador**.
+6. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Las siguientes veces verás la
+   pantalla de acceso:
+
+   ![PrintStash Slice abierto dentro de Pinokio, en la pantalla de acceso](screenshots/31-pinokio_acceso.png)
+
+   Ya puedes subir modelos y laminarlos. Para abrir un laminador de escritorio usa mejor **Abrir en el navegador**:
+
+   ![Un modelo de la biblioteca abierto dentro de Pinokio](screenshots/32-pinokio_biblioteca.png)
+
+Desde **My Apps**, el botón de lista de PrintStash Slice reúne las mismas opciones, y **Stop** lo detiene:
+
+![Menú de PrintStash Slice en My Apps, con la aplicación en marcha](screenshots/33-pinokio_menu.png)
 
 En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranque:
 

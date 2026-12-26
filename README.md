@@ -369,9 +369,13 @@ ocho líneas del script se muestra como descripción. Para añadir los tuyos, mo
 ## Extensión de navegador
 
 La extensión **PrintStash Slice** (carpeta [`browser-extension/`](browser-extension)) envía modelos de
-MakerWorld, Printables, Thingiverse y otras fuentes a *Importaciones pendientes*. Consulta
-[`browser-extension/INSTALL.md`](browser-extension/INSTALL.md) para instalarla, actualizarla y
-publicarla en Chrome Web Store, y la [política de privacidad](https://rafaelreyescarmona.github.io/PrintStash-Slice/extension-privacy.html).
+MakerWorld, Printables, Thingiverse y otras fuentes a *Importaciones pendientes*.
+
+**[Instalar desde Chrome Web Store](https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo)**
+
+Después, emparéjala con tu servidor desde **Ajustes → Importaciones**. Consulta
+[`browser-extension/INSTALL.md`](browser-extension/INSTALL.md) para el emparejamiento, la instalación
+manual y las actualizaciones, y la [política de privacidad](https://rafaelreyescarmona.github.io/PrintStash-Slice/extension-privacy.html).
 
 ## Documentación
 

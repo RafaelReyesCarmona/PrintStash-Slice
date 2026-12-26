@@ -9,7 +9,7 @@ describe("MakerWorldConnectCard", () => {
     renderApp(<MakerWorldConnectCard />);
     expect(screen.getByRole("link", { name: "Install Chrome extension" })).toHaveAttribute(
       "href",
-      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md",
+      "https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo",
     );
   });
 
@@ -32,7 +32,7 @@ describe("MakerWorldConnectCard", () => {
     renderApp(<MakerWorldConnectCard />, { locale: "es" });
     expect(screen.getByRole("link", { name: "Instalar extensión de Chrome" })).toHaveAttribute(
       "href",
-      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md",
+      "https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo",
     );
   });
 });

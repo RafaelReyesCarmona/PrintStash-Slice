@@ -6,11 +6,13 @@ tres cosas: instalarla, actualizarla y publicarla en Chrome Web Store.
 
 ## Instalar
 
-### Desde Chrome Web Store (cuando esté publicada)
+### Desde Chrome Web Store (recomendado)
 
-Abre la ficha de **PrintStash Slice** y pulsa **Añadir a Chrome**. Chrome la
-actualiza solo cuando publicas una versión nueva. Mientras no esté publicada,
-usa la instalación manual.
+Abre la [ficha de **PrintStash Slice**](https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo)
+y pulsa **Añadir a Chrome**. Chrome instala las versiones nuevas automáticamente.
+
+Si ya la tenías instalada a mano, quita esa copia en `chrome://extensions` y empareja
+de nuevo la de la tienda: Chrome las trata como extensiones distintas.
 
 ### Instalación manual (sin tienda)
 
@@ -77,16 +79,13 @@ La ficha, los textos, los permisos y las instrucciones para el revisor están en
    la versión nueva automáticamente.
 5. Adjunta el mismo ZIP a la _Release_ de GitHub para quien instale a mano.
 
-### Conectar el botón de PrintStash Slice con la ficha publicada
+### Enlace a la ficha publicada
 
-La pantalla **Ajustes → Importaciones** tiene el botón **Instalar extensión de Chrome**.
-Ahora abre esta guía. Cuando la tienda te dé la URL definitiva
-(`https://chromewebstore.google.com/detail/printstash-slice/<ID>`):
-
-1. Cambia `CHROME_EXTENSION_URL` en `frontend/src/lib/browser-extension-setup.ts`.
-2. Actualiza la URL esperada en `frontend/src/components/__tests__/makerworld-connect-card.test.tsx`
-   y en `frontend/tests/e2e/settings.spec.ts`.
-3. Reconstruye la imagen Docker (el workflow `docker-publish` lo hace al hacer push a `main`).
+El botón **Instalar extensión de Chrome** de **Ajustes → Importaciones** abre la
+[ficha publicada](https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo).
+Las actualizaciones conservan la misma URL. Si alguna vez publicas la extensión como un
+elemento nuevo, su ID cambiará: actualiza `CHROME_EXTENSION_URL` en
+`frontend/src/lib/browser-extension-setup.ts`, sus pruebas y los enlaces de la documentación.
 
 ## Edge y Firefox
 

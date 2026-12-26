@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PrintStash Slice — Lamina con OrcaSlicer desde tu biblioteca</title>
-<meta name="description" content="Fork de PrintStash con laminado directo en el navegador con el motor de OrcaSlicer y post-proceso StepWeave + BrickLayers. Autoalojado con Docker.">
+<meta name="description" content="Fork de PrintStash con laminado directo en el navegador con el motor de OrcaSlicer y post-proceso StepWeave + BrickLayers. Autoalojado con Docker, en Linux o WSL2 sin contenedores, o con Pinokio.">
 <meta name="theme-color" content="#0b0f16">
 <link rel="icon" href="assets/favicon.png">
 <meta property="og:title" content="PrintStash Slice">
@@ -32,12 +32,12 @@
   <h1>De la biblioteca de modelos al <em>G-code</em>, sin salir del navegador.</h1>
   <p class="lead">PrintStash Slice es un fork de PrintStash que lamina con el motor de OrcaSlicer en tu propio servidor, aplica <strong>StepWeave</strong> y <strong>BrickLayers</strong> y guarda el resultado como una revisión más de tu modelo.</p>
   <div class="cta">
-    <a class="btn primary" href="#instalar">Instalar con Docker</a>
+    <a class="btn primary" href="#instalar">Instalar</a>
     <a class="btn" href="https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo">Extensión para Chrome</a>
     <a class="btn" href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">Documentación</a>
     <a class="btn" href="https://github.com/RafaelReyesCarmona/PrintStash-Slice">GitHub</a>
   </div>
-  <p class="fine">Gratis para autoalojar · Elastic License 2.0 · Fork de <a href="https://github.com/xiao-villamor/PrintStash">PrintStash</a> · Solo AMD64</p>
+  <p class="fine">Gratis para autoalojar · Elastic License 2.0 · Fork de <a href="https://github.com/xiao-villamor/PrintStash">PrintStash</a> · Docker, Linux, WSL2 o Pinokio · Solo AMD64</p>
 </div></section>
 
 <section class="alt"><div class="wrap">
@@ -58,7 +58,7 @@
   <div class="copy">
     <span class="pill">Novedad</span>
     <h2>Lamina con el motor de OrcaSlicer.</h2>
-    <p class="sub" style="margin-bottom:0">El motor se ejecuta en un contenedor aparte de tu servidor. No necesitas abrir ningún laminador ni mover archivos a mano.</p>
+    <p class="sub" style="margin-bottom:0">El motor se ejecuta en tu propio equipo o servidor. No necesitas abrir ningún laminador ni mover archivos a mano.</p>
     <ul class="ticks">
       <li>Perfiles de impresora, filamento y proceso de la base de SimplyPrint, filtrados por compatibilidad.</li>
       <li>Ajuste fino por pestañas sin tocar el perfil original, y perfiles propios guardables (★).</li>
@@ -120,13 +120,21 @@
   volumes:
     - printstash:/data
     - ./mis-scripts:/scripts:ro</code></pre>
-  <div class="callout"><strong>Seguridad.</strong> Los scripts se ejecutan con los permisos del contenedor del worker: añade solo los que hayas revisado.</div>
+  <div class="callout"><strong>Seguridad.</strong> Los scripts se ejecutan con los permisos del worker: añade solo los que hayas revisado.</div>
 </div></section>
 
 <section id="instalar"><div class="wrap">
-  <span class="pill">Producción</span>
-  <h2>Se ejecuta en tu propio hardware.</h2>
-  <p class="sub">La forma recomendada es la imagen Docker generada con el <code>docker-compose.yml</code> del repositorio. Necesitas Docker con el plugin Compose en un equipo x86-64.</p>
+  <span class="pill">Instalación</span>
+  <h2>Se ejecuta en tu propio hardware. Elige cómo.</h2>
+  <p class="sub">Hay tres formas de instalarlo, con el mismo laminado y StepWeave. Todas necesitan un equipo x86-64.</p>
+  <div class="grid options">
+    <a class="card" href="#docker"><span class="tag">Recomendado</span><h3>Docker</h3><p>Para un servidor o el uso diario. Dos contenedores ya preparados.</p></a>
+    <a class="card" href="#linux"><span class="tag">Prototipo</span><h3>Linux o WSL2</h3><p>Sin contenedores, desde el terminal. Ubuntu 24.04 o posterior, también dentro de Windows.</p></a>
+    <a class="card" href="#pinokio"><span class="tag">Prototipo</span><h3>Pinokio</h3><p>Instala, arranca y detén con botones. Sin Docker, en Ubuntu o en Windows con WSL2.</p></a>
+  </div>
+
+  <h3 class="method" id="docker">Docker</h3>
+  <p>Necesitas Docker con el plugin Compose. Usa el <code>docker-compose.yml</code> del repositorio:</p>
 <pre><code>mkdir -p printstash-slice &amp;&amp; cd printstash-slice &amp;&amp;
 curl -fsSL "https://raw.githubusercontent.com/RafaelReyesCarmona/PrintStash-Slice/main/docker-compose.yml" -o docker-compose.yml &amp;&amp;
 docker compose up -d</code></pre>
@@ -141,7 +149,7 @@ docker compose up -d</code></pre>
   <div class="callout"><strong>Antes de exponerlo.</strong> La primera cuenta registrada es la administradora. Además, el worker no tiene autenticación: elimina su <code>ports:</code> o limítalo a <code>127.0.0.1:8001:8001</code>, porque PrintStash lo alcanza por la red interna de Docker. <code>latest</code> sigue a <code>main</code>; para una instalación estable fija el <em>digest</em> de la imagen.</div>
 
   <div id="actualizar">
-  <h3 style="margin-top:40px">Mantén las imágenes actualizadas</h3>
+  <h3 style="margin-top:32px">Mantén las imágenes actualizadas</h3>
   <div class="callout warn"><strong>El proyecto está en constante actualización.</strong> Se corrigen errores y se añaden funciones con frecuencia, y las imágenes <code>latest</code> se reconstruyen en cada cambio. Actualiza las imágenes Docker con regularidad, siempre <strong>las dos a la vez</strong> (<code>printstash</code> y <code>orca-worker</code>), porque comparten el volumen y el formato del laminado. Tus datos viven en el volumen <code>printstash</code>: actualizar las imágenes no los borra.</div>
   <p><strong>Antes:</strong> haz una copia de seguridad en <em>Ajustes → Copias de seguridad</em> y guárdala fuera del servidor. Al arrancar, la base de datos se actualiza al último esquema, y volver a una imagen antigua puede no funcionar: para retroceder, restaura la copia.</p>
 <pre><code>docker compose pull        # descarga las imágenes nuevas
@@ -151,12 +159,34 @@ docker image prune -f      # borra las imágenes antiguas sin uso
 docker compose ps          # comprueba que todo ha arrancado</code></pre>
   <p class="fine" style="margin-top:0">Ejecuta los comandos en la carpeta de tu <code>docker-compose.yml</code> (sirven en Linux y en PowerShell) y fuerza la recarga del navegador con Ctrl+F5, porque la aplicación puede mostrar la versión anterior desde su caché. Si usas ficheros adicionales (por ejemplo el de GPU) repite los <code>-f</code>; si fijaste un <em>digest</em>, edítalo en tu Compose. Más detalles en el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#mantener-las-imágenes-actualizadas">README</a>.</p>
   </div>
+
+  <h3 class="method" id="linux">Linux o WSL2, sin Docker</h3>
+  <p>El laminado llama directamente al ejecutable de OrcaSlicer y después a StepWeave. Necesitas <strong>Ubuntu 24.04 o posterior</strong> y unos 5 GB libres. En Windows, abre primero PowerShell, ejecuta <code>wsl --install -d Ubuntu-24.04</code> y entra en Ubuntu. Después, dentro de Linux:</p>
+<pre><code>git clone https://github.com/RafaelReyesCarmona/PrintStash-Slice.git
+cd PrintStash-Slice
+bash native/install.sh    # pide la contraseña solo si faltan paquetes
+bash native/start.sh      # Ctrl+C lo detiene</code></pre>
+  <p>Abre <code>http://localhost:3030</code> (en WSL2, desde el navegador de Windows) y crea la cuenta de administrador. Para actualizar, haz una copia de seguridad, detén la aplicación, ejecuta <code>git pull</code> y repite la instalación. Más opciones en el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#instalar-sin-docker-en-linux-o-wsl2-prototipo">README</a>.</p>
+
+  <h3 class="method" id="pinokio">Pinokio</h3>
+  <p><a href="https://pinokio.co/">Pinokio</a> usa ese mismo instalador, sin escribir comandos en Linux:</p>
+  <ol class="plain">
+    <li><strong>Solo en Windows:</strong> en PowerShell, ejecuta <code>wsl --install -d Ubuntu-24.04</code>, reinicia si lo pide y crea tu usuario de Ubuntu.</li>
+    <li>En Pinokio, elige descargar desde una URL y pega <code>https://github.com/RafaelReyesCarmona/PrintStash-Slice</code>.</li>
+    <li>Pulsa <strong>Instalar</strong>, después <strong>Iniciar</strong> y <strong>Abrir PrintStash</strong>.</li>
+  </ol>
+  <p class="fine">Detén la aplicación con <em>Stop</em> antes de cerrar Pinokio. Puerto, red y carpeta de datos se cambian en <em>Configure</em>: consulta el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#usar-con-pinokio">README</a>.</p>
+  <div class="callout"><strong>Sin Docker no se incluye</strong> la pasarela de vídeo de las cámaras, el conversor de BGCODE ni los módulos acelerados de la imagen. Es un prototipo probado en Ubuntu 24.04; en Windows con WSL2 ha tenido muy poca validación.</div>
+
+  <h3 class="method" id="cambiar">Pasar tu biblioteca de una instalación a otra</h3>
+  <p>Crea una copia en <em>Ajustes → Copias de seguridad</em>, descárgala y súbela en la instalación nueva. Si la biblioteca estaba en otra carpeta, por ejemplo la <code>/data</code> de Docker, PrintStash te enseña las dos rutas y pregunta si quieres adaptarla. Las credenciales de impresoras y servicios hay que escribirlas de nuevo. <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#pasar-la-biblioteca-de-docker">Pasos completos</a>.</p>
 </div></section>
 
 <section class="alt" id="faq"><div class="wrap">
   <h2>Preguntas frecuentes</h2>
-  <details><summary>¿Qué diferencia hay con PrintStash?</summary><p>Todo lo del proyecto original se mantiene. Este fork añade OrcaSlicer Web, StepWeave + BrickLayers, perfiles propios y la configuración de laminadores externos.</p></details>
-  <details><summary>¿Funciona en Raspberry Pi o en ARM?</summary><p>No por ahora: el motor de OrcaSlicer y el módulo de StepWeave están compilados para x86-64.</p></details>
+  <details><summary>¿Qué diferencia hay con PrintStash?</summary><p>Todo lo del proyecto original se mantiene. Este fork añade OrcaSlicer Web, StepWeave + BrickLayers, perfiles propios, la configuración de laminadores externos, la instalación sin Docker y la importación de copias de seguridad de otra ruta. La <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#cambios-desde-la-versión-original">lista completa</a> está en el README.</p></details>
+  <details><summary>¿Necesito Docker?</summary><p>No. Es lo recomendado para un servidor, pero también puedes instalarlo directamente en <a href="#linux">Linux o WSL2</a> o con <a href="#pinokio">Pinokio</a>.</p></details>
+  <details><summary>¿Funciona en Mac, Raspberry Pi o ARM?</summary><p>No por ahora: el motor de OrcaSlicer y el módulo de StepWeave están compilados para Linux x86-64.</p></details>
   <details><summary>¿Es seguro imprimir el G-code generado?</summary><p>PrintStash no verifica que el G-code sea seguro para tu impresora. Revísalo en la vista previa y prueba antes de imprimir.</p></details>
   <details><summary>¿Puedo seguir usando mi laminador de escritorio?</summary><p>Sí. «Abrir en el laminador» admite OrcaSlicer, Bambu Studio y PrusaSlicer, y el hook nativo de OrcaSlicer sigue disponible.</p></details>
   <details><summary>¿Qué licencia tiene?</summary><p>Elastic License 2.0, igual que el original: puedes usarlo, modificarlo y autoalojarlo, pero no ofrecerlo a terceros como servicio gestionado.</p></details>
@@ -179,7 +209,7 @@ docker compose ps          # comprueba que todo ha arrancado</code></pre>
 <footer><div class="wrap fgrid">
   <div><strong style="color:var(--text)">PrintStash Slice</strong><br>Fork independiente de PrintStash con laminado OrcaSlicer. No afiliado al proyecto original.</div>
   <div><h4>Producto</h4><a href="#laminar">Laminar</a><a href="#demostracion">Demostración</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a></div>
-  <div><h4>Instalación</h4><a href="#instalar">Docker</a><a href="#actualizar">Actualizar imágenes</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a><a href="https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo">Extensión para Chrome</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md">Guía de la extensión</a><a href="extension-privacy.html">Privacidad de la extensión</a></div>
+  <div><h4>Instalación</h4><a href="#docker">Docker</a><a href="#linux">Linux o WSL2</a><a href="#pinokio">Pinokio</a><a href="#actualizar">Actualizar imágenes</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a><a href="https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo">Extensión para Chrome</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md">Guía de la extensión</a><a href="extension-privacy.html">Privacidad de la extensión</a></div>
   <div><h4>Proyecto</h4><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice">GitHub</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/issues">Incidencias</a><a href="https://www.printstash.org/es/">PrintStash original</a></div>
 </div></footer>
 <script>

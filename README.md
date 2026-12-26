@@ -13,14 +13,14 @@
 [![Docker en GHCR](https://img.shields.io/badge/Docker-GHCR-414b5b?style=flat&labelColor=252c36&logo=docker&logoColor=white)](https://github.com/RafaelReyesCarmona/PrintStash-Slice/pkgs/container/printstash-orca)
 [![Fork de PrintStash](https://img.shields.io/badge/fork%20de-xiao--villamor%2FPrintStash-1fa89a?style=flat&labelColor=252c36)](https://github.com/xiao-villamor/PrintStash)
 
-[**Inicio rápido**](#inicio-rápido-con-docker) · [**Laminar con OrcaSlicer Web**](#laminar-con-orcaslicer-web) · [**StepWeave y BrickLayers**](#stepweave-y-bricklayers) · [**Laminador externo**](#laminador-externo-y-personalización) · [**Web del proyecto**](https://rafaelreyescarmona.github.io/PrintStash-Slice/)
+[**Instalar**](#elige-cómo-instalarlo) · [**Qué cambia**](#cambios-desde-la-versión-original) · [**Laminar con OrcaSlicer Web**](#laminar-con-orcaslicer-web) · [**StepWeave y BrickLayers**](#stepweave-y-bricklayers) · [**Laminador externo**](#laminador-externo-y-personalización) · [**Web del proyecto**](https://rafaelreyescarmona.github.io/PrintStash-Slice/)
 
 </div>
 
 > [!NOTE]
 > **Este repositorio es un fork de [PrintStash](https://github.com/xiao-villamor/PrintStash)**, creado por
 > xiao-villamor y publicado bajo la Elastic License 2.0. Todo lo que no está descrito como novedad en este
-> documento (biblioteca, revisiones, costes, impresoras, copias de seguridad…) es del proyecto original y
+> documento (biblioteca, revisiones, costes, impresoras…) es del proyecto original y
 > se documenta en [printstash.org](https://www.printstash.org/es/). Este fork no está afiliado ni respaldado
 > por el proyecto original. Consulta [Licencia y créditos](#licencia-y-créditos).
 
@@ -28,7 +28,7 @@
 
 | | PrintStash (original) | **PrintStash Slice** |
 | --- | --- | --- |
-| Biblioteca, revisiones de G-code, costes, impresoras, copias de seguridad | ✅ | ✅ (sin cambios) |
+| Biblioteca, revisiones de G-code, costes, impresoras | ✅ | ✅ (sin cambios) |
 | Laminar un modelo desde la propia aplicación | — | ✅ **OrcaSlicer Web** |
 | Ajuste fino del perfil (calidad, relleno, velocidad, temperatura, soportes) antes de laminar | — | ✅ |
 | Vista previa del G-code por capas, con tiempo y filamento estimados | ✅ (G-code ya existente) | ✅ también del recién laminado |
@@ -36,6 +36,58 @@
 | Perfiles de impresora, filamento y proceso (base de perfiles de SimplyPrint) y perfiles propios guardables | — | ✅ |
 | Adjuntar el G-code laminado al modelo como revisión | manual | ✅ en un clic |
 | Abrir el archivo en un laminador de escritorio y configurarlo | ✅ | ✅ con ruta de ejecutable personalizada |
+| Instalar con Docker | ✅ | ✅ con el motor de laminado incluido |
+| Instalar sin Docker en Linux o WSL2, a mano o con [Pinokio](https://pinokio.co/) | — | ✅ (prototipo) |
+| Importar una copia de seguridad de una biblioteca guardada en otra ruta | — | ✅ pregunta y adapta las rutas |
+
+### Cambios desde la versión original
+
+Este fork parte del código de PrintStash del 12 de diciembre de 2026 (posterior a la versión 0.17.1, commit
+[`fa88123`](https://github.com/xiao-villamor/PrintStash/commit/fa8812374a3fbe2b5b989c3a7d9355af324b1ee2)). Desde entonces ha cambiado esto:
+
+**Laminado**
+
+- [OrcaSlicer Web](#laminar-con-orcaslicer-web): panel de laminado en la ficha del modelo, con ajuste fino, vista previa
+  por capas y adjuntar como revisión. Lo ejecuta un servicio nuevo, [`orca-worker`](./orca-worker).
+- [StepWeave y BrickLayers](#stepweave-y-bricklayers) integrados, y [scripts de post-proceso propios](#3-añadir-tus-propios-scripts-de-post-proceso).
+- [Perfiles](#perfiles) de SimplyPrint y perfiles propios de filamento y proceso.
+- [Límites y limpieza automática](#espacio-ocupado-por-los-laminados) de los laminados que no se adjuntan.
+- Los 3MF que guardan sus propios scripts de post-proceso ya no fallan con `CLI code 237`: esos scripts se ignoran y se
+  aplica el que elijas en PrintStash.
+- [Laminador de escritorio](#1-abrir-el-archivo-en-tu-laminador-de-escritorio) con ruta del ejecutable y registro del protocolo en Windows.
+
+**Instalación**
+
+- Imágenes Docker propias en GHCR: `printstash-orca` y `orca-worker`.
+- [Instalador sin Docker](#instalar-sin-docker-en-linux-o-wsl2-prototipo) para Linux y WSL2.
+- [Lanzador de Pinokio](#usar-con-pinokio) para instalar, arrancar, detener y actualizar con botones.
+- Ficheros de Compose para la [GPU integrada](#aceleración-gráfica-gpu-integrada-intel-o-amd) en Linux y en WSL2.
+
+**Copias de seguridad**
+
+- Al subir una copia de una biblioteca guardada en otra ruta, PrintStash pregunta si quieres
+  [adaptarla a esta instalación](#pasar-la-biblioteca-de-docker).
+- Las copias que incluyen datos de telemetría se pueden volver a subir.
+
+**Extensión e identidad**
+
+- [Extensión de navegador](#extensión-de-navegador) propia, publicada en Chrome Web Store.
+- Logotipo, pantalla de acceso y [web del proyecto](https://rafaelreyescarmona.github.io/PrintStash-Slice/) propios.
+- El aviso de versiones nuevas consulta las de este repositorio, no las del original.
+
+El detalle de los cambios sin publicar está en [CHANGELOG.md](./CHANGELOG.md), que también recoge los del proyecto original.
+
+## Elige cómo instalarlo
+
+| | [Docker](#inicio-rápido-con-docker) | [Linux o WSL2, sin Docker](#instalar-sin-docker-en-linux-o-wsl2-prototipo) | [Pinokio](#usar-con-pinokio) |
+| --- | --- | --- | --- |
+| Para quién | Servidor o uso diario | Tu PC, desde el terminal | Tu PC, con botones |
+| Estado | **Recomendado** | Prototipo | Prototipo |
+| Sistema | Docker con Compose | Ubuntu 24.04 o posterior; Windows con WSL2 | Ubuntu 24.04 o posterior; Windows con WSL2 |
+| Dirección | <http://localhost:3000> | <http://localhost:3030> | <http://localhost:3030> |
+| Cómo se actualiza | `docker compose pull` y `up -d` | `git pull` y repetir la instalación | Botón **Actualizar** |
+
+Las tres necesitan un equipo **x86-64 (AMD64)**: no funcionan en ARM.
 
 ## Inicio rápido con Docker
 
@@ -82,100 +134,6 @@ Notas importantes:
 Para opciones avanzadas (PostgreSQL, almacenamiento remoto, SSO, puertos) consulta la
 [guía de instalación del proyecto original](https://www.printstash.org/es/docs/getting-started/installation/) y
 [`docker-compose.advanced.yml`](./docker-compose.advanced.yml).
-
-### Instalar sin Docker en Linux o WSL2 (prototipo)
-
-`native/install.sh` instala PrintStash Slice directamente en **Ubuntu 24.04 o posterior, x86-64**, también dentro de
-WSL2. No usa contenedores: el laminado llama al ejecutable de OrcaSlicer y después a StepWeave. Necesita unos 5 GB libres.
-
-En Windows, abre primero PowerShell, ejecuta `wsl --install -d Ubuntu-24.04` y entra en Ubuntu. Después, dentro de Linux:
-
-```bash
-git clone https://github.com/RafaelReyesCarmona/PrintStash-Slice.git
-cd PrintStash-Slice
-bash native/install.sh    # pide la contraseña solo si faltan paquetes del sistema
-bash native/start.sh      # Ctrl+C lo detiene; también: bash native/stop.sh
-```
-
-Abre **<http://localhost:3030>** (en WSL2, desde el navegador de Windows) y crea la cuenta de administrador.
-
-- **Tu StepWeave en Python:** copia `stepweave_bricklayers.py` en `~/.local/share/printstash-slice/` y repite la
-  instalación. Debe tener una función `main()`. Sin él se usa el módulo compilado del repositorio.
-- **Tu propio OrcaSlicer:** `ORCA_BIN=/ruta/a/OrcaSlicer.AppImage bash native/install.sh`. Debe ser la versión de Linux.
-- **Datos:** están en `~/.local/share/printstash-slice/data`. Haz una copia de seguridad antes de actualizar.
-- **Actualizar:** detén la aplicación, ejecuta `git pull` y repite `bash native/install.sh`.
-- **Desinstalar:** `bash native/uninstall.sh` quita el programa y conserva los datos.
-- **Puerto y red:** `PRINTSTASH_PORT=3040` cambia el puerto (usa también los dos siguientes) y
-  `PRINTSTASH_BIND=0.0.0.0` abre la aplicación a la red local. Indícalos al ejecutar `native/start.sh`.
-- **No incluye** la pasarela de vídeo de las cámaras, el conversor de BGCODE ni los módulos acelerados de la imagen Docker.
-
-### Usar con Pinokio
-
-[Pinokio](https://pinokio.co/) instala, arranca y detiene PrintStash Slice con botones, **sin Docker**. Usa el
-[instalador para Linux y WSL2](#instalar-sin-docker-en-linux-o-wsl2-prototipo), con sus mismos requisitos y límites.
-No funciona en Mac ni en ARM.
-
-1. **Solo en Windows:** abre PowerShell, ejecuta `wsl --install -d Ubuntu-24.04`, reinicia si lo pide y crea tu usuario de Ubuntu.
-2. En Pinokio, elige descargar desde una URL y pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice`.
-3. Pulsa **Instalar**. En Linux puede pedirte la contraseña en el terminal, para los paquetes del sistema.
-4. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Para abrir un laminador de
-   escritorio usa mejor **Abrir en el navegador**.
-
-En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranque:
-
-| Variable | Por defecto | Qué controla |
-| --- | --- | --- |
-| `PRINTSTASH_PORT` | `3030` | Puerto local; usa también los dos siguientes |
-| `PRINTSTASH_BIND` | `127.0.0.1` | `0.0.0.0` lo abre a la red local (crea antes la cuenta de administrador) |
-| `PRINTSTASH_DISTRO` | `Ubuntu-24.04` | Distribución de WSL2, solo en Windows |
-| `PRINTSTASH_DATA` | vacío | Carpeta de datos dentro de Linux; vacío usa `~/.local/share/printstash-slice/data` |
-| `ORCA_BIN` | vacío | Ruta dentro de Linux a tu propio OrcaSlicer; se aplica también al instalar |
-
-- **Datos:** están dentro de Linux, en `~/.local/share/printstash-slice/data`, y no en la carpeta de Pinokio. En
-  Windows, eliminar la distribución de WSL2 también los borra.
-- **Detén la aplicación con *Stop* antes de cerrar Pinokio.**
-- **Actualizar** trae la última versión del repositorio y repite la instalación. Haz antes una copia de seguridad.
-- **Desinstalar** quita el programa y conserva los datos. Hazlo antes de borrar la aplicación en Pinokio.
-- **Ya lo usas con Docker:** esta instalación empieza con una biblioteca vacía y no toca la de Docker. Para traerla,
-  sigue los pasos de [pasar la biblioteca de Docker](#pasar-la-biblioteca-de-docker).
-
-### Pasar la biblioteca de Docker
-
-Hay dos formas.
-
-**Con una copia de seguridad.** Sirve para cualquier instalación que guarde la biblioteca en otra carpeta, no solo Docker:
-
-1. En la instalación de origen, entra en **Ajustes → Copias de seguridad**, crea una copia y descárgala. No le cambies el nombre.
-2. En la nueva, pulsa **Subir copia**. Si la biblioteca estaba en otra ruta (por ejemplo, `/data`), PrintStash enseña las
-   dos rutas y pregunta si quieres adaptarla:
-   - **No:** la copia no se importa.
-   - **Sí, adaptarla:** cambia las rutas dentro de la copia (`manifest.json` y base de datos) y la guarda. El archivo que
-     tienes descargado no se modifica.
-3. Pulsa **Restaurar** en esa copia. Reemplaza la biblioteca actual. Después entra con el usuario y la contraseña de origen.
-
-La copia no incluye la clave que cifra las credenciales, así que tendrás que volver a escribir las de impresoras, cámaras,
-notificaciones y otros servicios. Tampoco incluye los perfiles propios de OrcaSlicer ni los ajustes de StepWeave.
-
-**Copiando la carpeta `/data` completa.** Lo conserva todo, también las credenciales, los perfiles propios y StepWeave:
-
-1. Detén PrintStash en Pinokio (o con `native/stop.sh`). En la carpeta de tu `docker-compose.yml` (PowerShell o Linux):
-
-   ```bash
-   docker compose stop
-   docker run --rm --volumes-from "$(docker compose ps -aq printstash)" -v "${PWD}:/salida" alpine tar czf /salida/printstash-datos.tar.gz -C /data .
-   ```
-
-2. Dentro de Linux (en Windows, `wsl -d Ubuntu-24.04`), en la carpeta donde está ese archivo:
-
-   ```bash
-   sudo mkdir /data && sudo tar xzf printstash-datos.tar.gz -C /data && sudo chown -R "$(id -u):$(id -g)" /data
-   ```
-
-3. Pon `PRINTSTASH_DATA=/data` en **Configure** de Pinokio, o delante de `bash native/start.sh`, y arranca.
-   Entra con tu usuario y contraseña de Docker.
-
-El volumen de Docker no se modifica. No uses las dos instalaciones a la vez: desde ese momento son bibliotecas distintas.
-Guarda `printstash-datos.tar.gz` en un lugar seguro, porque contiene la clave y tus credenciales cifradas.
 
 ### Mantener las imágenes actualizadas
 
@@ -285,10 +243,105 @@ miniaturas y vistas previas salgan bien antes de usarla en producción.
 
 Para volver a CPU, quita el segundo `-f` (y recrea el contenedor) o define `VAULT_COMPUTE_MODE=cpu`.
 
-## Aplicar cambios al Docker local antes de pasar a produccion.
+### Aplicar cambios al Docker local antes de pasar a producción
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy-local.ps1
 ```
+
+## Instalar sin Docker en Linux o WSL2 (prototipo)
+
+`native/install.sh` instala PrintStash Slice directamente en **Ubuntu 24.04 o posterior, x86-64**, también dentro de
+WSL2. No usa contenedores: el laminado llama al ejecutable de OrcaSlicer y después a StepWeave. Necesita unos 5 GB libres.
+
+En Windows, abre primero PowerShell, ejecuta `wsl --install -d Ubuntu-24.04` y entra en Ubuntu. Después, dentro de Linux:
+
+```bash
+git clone https://github.com/RafaelReyesCarmona/PrintStash-Slice.git
+cd PrintStash-Slice
+bash native/install.sh    # pide la contraseña solo si faltan paquetes del sistema
+bash native/start.sh      # Ctrl+C lo detiene; también: bash native/stop.sh
+```
+
+Abre **<http://localhost:3030>** (en WSL2, desde el navegador de Windows) y crea la cuenta de administrador.
+
+- **Tu StepWeave en Python:** copia `stepweave_bricklayers.py` en `~/.local/share/printstash-slice/` y repite la
+  instalación. Debe tener una función `main()`. Sin él se usa el módulo compilado del repositorio.
+- **Tu propio OrcaSlicer:** `ORCA_BIN=/ruta/a/OrcaSlicer.AppImage bash native/install.sh`. Debe ser la versión de Linux.
+- **Datos:** están en `~/.local/share/printstash-slice/data`. Haz una copia de seguridad antes de actualizar.
+- **Actualizar:** detén la aplicación, ejecuta `git pull` y repite `bash native/install.sh`.
+- **Desinstalar:** `bash native/uninstall.sh` quita el programa y conserva los datos.
+- **Puerto y red:** `PRINTSTASH_PORT=3040` cambia el puerto (usa también los dos siguientes) y
+  `PRINTSTASH_BIND=0.0.0.0` abre la aplicación a la red local. Indícalos al ejecutar `native/start.sh`.
+- **No incluye** la pasarela de vídeo de las cámaras, el conversor de BGCODE ni los módulos acelerados de la imagen Docker.
+
+## Usar con Pinokio
+
+[Pinokio](https://pinokio.co/) instala, arranca y detiene PrintStash Slice con botones, **sin Docker**. Usa el
+[instalador para Linux y WSL2](#instalar-sin-docker-en-linux-o-wsl2-prototipo), con sus mismos requisitos y límites.
+No funciona en Mac ni en ARM.
+
+1. **Solo en Windows:** abre PowerShell, ejecuta `wsl --install -d Ubuntu-24.04`, reinicia si lo pide y crea tu usuario de Ubuntu.
+2. En Pinokio, elige descargar desde una URL y pega `https://github.com/RafaelReyesCarmona/PrintStash-Slice`.
+3. Pulsa **Instalar**. En Linux puede pedirte la contraseña en el terminal, para los paquetes del sistema.
+4. Pulsa **Iniciar**, después **Abrir PrintStash**, y crea la cuenta de administrador. Para abrir un laminador de
+   escritorio usa mejor **Abrir en el navegador**.
+
+En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranque:
+
+| Variable | Por defecto | Qué controla |
+| --- | --- | --- |
+| `PRINTSTASH_PORT` | `3030` | Puerto local; usa también los dos siguientes |
+| `PRINTSTASH_BIND` | `127.0.0.1` | `0.0.0.0` lo abre a la red local (crea antes la cuenta de administrador) |
+| `PRINTSTASH_DISTRO` | `Ubuntu-24.04` | Distribución de WSL2, solo en Windows |
+| `PRINTSTASH_DATA` | vacío | Carpeta de datos dentro de Linux; vacío usa `~/.local/share/printstash-slice/data` |
+| `ORCA_BIN` | vacío | Ruta dentro de Linux a tu propio OrcaSlicer; se aplica también al instalar |
+
+- **Datos:** están dentro de Linux, en `~/.local/share/printstash-slice/data`, y no en la carpeta de Pinokio. En
+  Windows, eliminar la distribución de WSL2 también los borra.
+- **Detén la aplicación con *Stop* antes de cerrar Pinokio.**
+- **Actualizar** trae la última versión del repositorio y repite la instalación. Haz antes una copia de seguridad.
+- **Desinstalar** quita el programa y conserva los datos. Hazlo antes de borrar la aplicación en Pinokio.
+- **Ya lo usas con Docker:** esta instalación empieza con una biblioteca vacía y no toca la de Docker. Para traerla,
+  sigue los pasos de [pasar la biblioteca de Docker](#pasar-la-biblioteca-de-docker).
+
+## Pasar la biblioteca de Docker
+
+Hay dos formas.
+
+**Con una copia de seguridad.** Sirve para cualquier instalación que guarde la biblioteca en otra carpeta, no solo Docker:
+
+1. En la instalación de origen, entra en **Ajustes → Copias de seguridad**, crea una copia y descárgala. No le cambies el nombre.
+2. En la nueva, pulsa **Subir copia**. Si la biblioteca estaba en otra ruta (por ejemplo, `/data`), PrintStash enseña las
+   dos rutas y pregunta si quieres adaptarla:
+   - **No:** la copia no se importa.
+   - **Sí, adaptarla:** cambia las rutas dentro de la copia (`manifest.json` y base de datos) y la guarda. El archivo que
+     tienes descargado no se modifica.
+3. Pulsa **Restaurar** en esa copia. Reemplaza la biblioteca actual. Después entra con el usuario y la contraseña de origen.
+
+La copia no incluye la clave que cifra las credenciales, así que tendrás que volver a escribir las de impresoras, cámaras,
+notificaciones y otros servicios. Tampoco incluye los perfiles propios de OrcaSlicer ni los ajustes de StepWeave.
+
+**Copiando la carpeta `/data` completa.** Lo conserva todo, también las credenciales, los perfiles propios y StepWeave:
+
+1. Detén PrintStash en Pinokio (o con `native/stop.sh`). En la carpeta de tu `docker-compose.yml` (PowerShell o Linux):
+
+   ```bash
+   docker compose stop
+   docker run --rm --volumes-from "$(docker compose ps -aq printstash)" -v "${PWD}:/salida" alpine tar czf /salida/printstash-datos.tar.gz -C /data .
+   ```
+
+2. Dentro de Linux (en Windows, `wsl -d Ubuntu-24.04`), en la carpeta donde está ese archivo:
+
+   ```bash
+   sudo mkdir /data && sudo tar xzf printstash-datos.tar.gz -C /data && sudo chown -R "$(id -u):$(id -g)" /data
+   ```
+
+3. Pon `PRINTSTASH_DATA=/data` en **Configure** de Pinokio, o delante de `bash native/start.sh`, y arranca.
+   Entra con tu usuario y contraseña de Docker.
+
+El volumen de Docker no se modifica. No uses las dos instalaciones a la vez: desde ese momento son bibliotecas distintas.
+Guarda `printstash-datos.tar.gz` en un lugar seguro, porque contiene la clave y tus credenciales cifradas.
 
 ## Laminar con OrcaSlicer Web
 
@@ -483,6 +536,8 @@ manual y las actualizaciones, y la [política de privacidad](https://rafaelreyes
 - **Novedades de este fork:** son recientes y han tenido poca validación fuera de la instalación del autor. Revisa
   siempre el G-code antes de imprimir: PrintStash no verifica que sea seguro para tu impresora.
 - **Solo AMD64** para el worker y StepWeave.
+- **La instalación sin Docker es un prototipo.** Se ha probado en Ubuntu 24.04, también con Pinokio; en Windows con WSL2
+  ha tenido muy poca validación.
 - El motor es una compilación de OrcaSlicer 2.6.0-dev con la modificación de vista previa del post-proceso, no la
   versión estable.
 - El laminado usa un perfil de filamento y un proceso por trabajo; el panel no es un editor 3D de la placa.
@@ -505,7 +560,7 @@ Créditos:
 
 - [**PrintStash**](https://github.com/xiao-villamor/PrintStash), de xiao-villamor y colaboradores: la base de este fork.
 - [**OrcaSlicer**](https://github.com/OrcaSlicer/OrcaSlicer) (AGPL-3.0), motor de laminado; se ejecuta como programa
-  independiente en el contenedor del worker.
+  independiente, en el contenedor del worker o en tu Linux.
 - [**OrcaSlicer Post-processing view**](https://github.com/RafaelReyesCarmona/OrcaSlicer_Post-processing_view): fork de
   OrcaSlicer que muestra el resultado del post-proceso en la vista previa.
 - [**StepWeave on BrickLayers**](https://github.com/RafaelReyesCarmona/StepWeave-on-BrickLayers), fork de

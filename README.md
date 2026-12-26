@@ -13,7 +13,7 @@
 [![Docker en GHCR](https://img.shields.io/badge/Docker-GHCR-414b5b?style=flat&labelColor=252c36&logo=docker&logoColor=white)](https://github.com/RafaelReyesCarmona/PrintStash-Slice/pkgs/container/printstash-orca)
 [![Fork de PrintStash](https://img.shields.io/badge/fork%20de-xiao--villamor%2FPrintStash-1fa89a?style=flat&labelColor=252c36)](https://github.com/xiao-villamor/PrintStash)
 
-[**Instalar**](#elige-cómo-instalarlo) · [**Qué cambia**](#cambios-desde-la-versión-original) · [**Laminar con OrcaSlicer Web**](#laminar-con-orcaslicer-web) · [**StepWeave y BrickLayers**](#stepweave-y-bricklayers) · [**Laminador externo**](#laminador-externo-y-personalización) · [**Web del proyecto**](https://rafaelreyescarmona.github.io/PrintStash-Slice/)
+[**Instalar**](#elige-cómo-instalarlo) · [**Qué cambia**](#cambios-desde-la-versión-original) · [**Laminar con OrcaSlicer Web**](#laminar-con-orcaslicer-web) · [**Imprimir directamente**](#añadir-una-impresora-e-imprimir-directamente) · [**StepWeave y BrickLayers**](#stepweave-y-bricklayers) · [**Laminador externo**](#laminador-externo-y-personalización) · [**Web del proyecto**](https://rafaelreyescarmona.github.io/PrintStash-Slice/)
 
 </div>
 
@@ -462,6 +462,80 @@ Los resultados se guardan en `staging/slicer` dentro del volumen de datos; los d
   ajustes. Se guardan en `/data/custom_profiles` (dentro del volumen de PrintStash, así que sobreviven a las
   actualizaciones del contenedor) y se pueden actualizar o eliminar desde el mismo panel.
 - La herencia de perfiles (`inherits`) se resuelve en el worker antes de llamar a OrcaSlicer.
+
+## Añadir una impresora e imprimir directamente
+
+Con la impresora configurada, PrintStash Slice le envía el G-code por la red local: sin tarjeta SD y sin volver a
+laminar. Cada revisión guarda en la ficha del modelo su G-code y los ajustes con los que se laminó, así que puedes
+**repetir la impresión que ya sabes que sale bien**. La gestión de impresoras viene del PrintStash original y funciona
+igual en este fork.
+
+### 1. Añadir la impresora
+
+Necesitas una cuenta de administrador, y que el servidor de PrintStash Slice llegue a la impresora por la red local.
+
+1. Abre **Impresoras** en la barra lateral y pulsa **Añadir impresora**.
+2. Escribe un **nombre** y elige la **integración**. El formulario pide los datos de cada una:
+
+   | Integración | Qué necesitas |
+   | --- | --- |
+   | **Moonraker / Klipper** | URL, por ejemplo `http://192.168.1.50:7125`. Clave API solo si Moonraker la exige |
+   | **Elegoo Neptune 4** (4, Pro, Plus y Max) | URL de su Moonraker. Clave API opcional |
+   | **PrusaLink** (beta) | URL, y usuario y contraseña o clave API heredada |
+   | **OctoPrint** (beta) | URL y clave API |
+   | **Bambu LAN** (beta) | IP, número de serie y código de acceso LAN |
+   | **Elegoo Centauri Carbon** (beta) | IP. Se recomienda el ID de la placa principal |
+   | **Elegoo Centauri Carbon 2** (beta) | IP y código de acceso, con *LAN Only* activado en la impresora |
+
+3. Si quieres, pulsa **Elegir modelo de impresora** para que aparezca su imagen.
+4. Pulsa **Añadir impresora**. Cuando conecte, la verás en la lista con su estado y sus temperaturas:
+
+![Lista de impresoras con una Sovol SV06 conectada por Moonraker y el botón Añadir impresora](screenshots/35-impresoras_lista.png)
+
+> [!TIP]
+> Usa la **dirección IP** de la impresora. Los nombres terminados en `.local` no suelen funcionar desde el contenedor
+> de Docker. Reserva esa IP en el router para que no cambie.
+
+### 2. Enviar el modelo a la impresora
+
+1. En la **Biblioteca**, selecciona el modelo. El panel lateral muestra la revisión con su tiempo, peso, altura de capa,
+   material y la impresora para la que se laminó.
+2. Elige la **revisión** y la **impresora**, y pulsa **Enviar a impresora**:
+
+   ![Ficha de MultiBenchy con la revisión 2, la impresora elegida y el botón Enviar a impresora](screenshots/36-impresoras_enviar.png)
+
+3. Para que empiece a imprimir, marca **Iniciar impresión inmediatamente** y pulsa **Enviar e iniciar impresión**. Esa
+   opción está desactivada por defecto: sin ella, el archivo solo se copia en la impresora. También puedes elegir
+   **Añadir a la cola**.
+
+> [!WARNING]
+> Antes de iniciar, comprueba que la cama está libre y que el filamento cargado es el de la revisión. Envía solo G-code
+> laminado para esa impresora: PrintStash no verifica que sea seguro para ella.
+
+### 3. Repetir la impresión que salió bien
+
+1. Cuando una impresión salga bien, usa **Registrar resultado** en la ficha del modelo para anotarlo en su historial.
+2. Pulsa **Recomendar** en esa revisión. Desde entonces es la que aparece elegida al abrir el modelo.
+3. La próxima vez, selecciona el modelo y pulsa **Enviar a impresora**. Se envía el mismo G-code, con la misma altura de
+   capa, temperaturas, velocidades y relleno.
+
+Si pruebas otros ajustes, [lamina de nuevo](#laminar-con-orcaslicer-web) y adjunta el resultado: se guarda como otra
+revisión, y la recomendada no cambia hasta que tú lo decidas.
+
+### 4. Seguir la impresión
+
+Abre la impresora desde la lista para ver el trabajo actual y las temperaturas en directo. Con Moonraker también puedes
+mover los ejes, ajustar el ventilador, la velocidad y el flujo, y usar la consola y las macros:
+
+![Página de estado de la Sovol SV06 con temperaturas, movimiento de ejes, consola y macros](screenshots/37-impresoras_estado.png)
+
+Si la impresora tiene cámara, añádela en **Ajustes → Cámaras** dentro de su página. Después la verás en la pestaña
+**Cámaras**, como captura o en directo:
+
+![Pestaña Cámaras de la Sovol SV06 con la imagen de la cama de impresión](screenshots/38-impresoras_camara.png)
+
+Más detalles, en inglés: [qué admite cada integración](docs/provider-support.md) y
+[cámaras compatibles](docs/cameras.md).
 
 ## StepWeave y BrickLayers
 

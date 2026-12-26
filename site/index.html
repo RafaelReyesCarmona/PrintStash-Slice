@@ -17,7 +17,7 @@
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#"><img src="assets/favicon.png" alt="" width="34" height="34"> PrintStash Slice</a>
   <nav class="main" aria-label="Principal">
-    <a href="#laminar">Laminar</a><a href="#demostracion">Demostración</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a>
+    <a href="#laminar">Laminar</a><a href="#demostracion">Demostración</a><a href="#imprimir">Imprimir</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a>
     <a href="#instalar">Instalar</a><a href="#actualizar">Actualizar</a><a href="#faq">Preguntas</a><a href="#creditos">Créditos</a>
   </nav>
   <a class="btn primary" href="#instalar">Instalar</a>
@@ -85,6 +85,46 @@
     <figure class="shot"><div class="vwrap"><video controls preload="none" playsinline poster="assets/video/02-generacion-bricklayers.jpg" width="1280" height="720"><source src="assets/video/02-generacion-bricklayers.mp4" type="video/mp4"></video><button class="fs" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><figcaption><strong>Generación con BrickLayers</strong>: recorrido por capas del G-code generado.</figcaption></figure>
     <figure class="shot"><div class="vwrap"><video controls preload="none" playsinline poster="assets/video/03-generacion-stepweave.jpg" width="1280" height="720"><source src="assets/video/03-generacion-stepweave.mp4" type="video/mp4"></video><button class="fs" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><figcaption><strong>Generación con StepWeave</strong>: recorrido por capas del G-code generado.</figcaption></figure>
   </div>
+</div></section>
+
+<section id="imprimir"><div class="wrap">
+  <div class="split">
+    <div class="copy">
+      <span class="pill">Impresión directa</span>
+      <h2>De la ficha del modelo a la impresora.</h2>
+      <p class="sub" style="margin-bottom:0">Añade tu impresora una vez y envíale el G-code por la red local. Sin tarjeta SD y sin volver a laminar.</p>
+      <ul class="ticks">
+        <li>Elige la revisión y la impresora, y pulsa <strong>Enviar a impresora</strong>.</li>
+        <li>Marca <strong>Iniciar impresión inmediatamente</strong> para que empiece al terminar el envío, o añádelo a la cola.</li>
+        <li>Compatible con Klipper (Moonraker) y, en beta, con PrusaLink, OctoPrint, Bambu LAN y Elegoo Centauri Carbon.</li>
+      </ul>
+    </div>
+    <figure class="shot"><a href="assets/impresoras-enviar.png"><img src="assets/impresoras-enviar.png" alt="Biblioteca de PrintStash Slice con la ficha de MultiBenchy, la impresora elegida y el botón Enviar a impresora" width="1920" height="968" loading="lazy"></a><figcaption>La revisión, sus datos y la impresora, en la misma ficha.</figcaption></figure>
+  </div>
+  <h3 class="method" id="impresoras">Añadir una impresora</h3>
+  <ol class="plain">
+    <li>Con una cuenta de administrador, abre <strong>Impresoras</strong> en la barra lateral y pulsa <strong>Añadir impresora</strong>.</li>
+    <li>Escribe un nombre, elige la integración e indica la dirección. En Klipper es la de Moonraker, por ejemplo <code>http://192.168.1.50:7125</code>.</li>
+    <li>Completa las credenciales si tu impresora las pide y pulsa <strong>Añadir impresora</strong>.</li>
+  </ol>
+  <div class="grid shots three">
+    <figure class="shot"><a href="assets/impresoras-lista.png"><img src="assets/impresoras-lista.png" alt="Lista de impresoras con una Sovol SV06 conectada por Moonraker y el botón Añadir impresora" width="1456" height="594" loading="lazy"></a><figcaption><strong>Todas tus impresoras</strong>, con su estado y temperaturas.</figcaption></figure>
+    <figure class="shot"><a href="assets/impresoras-estado.png"><img src="assets/impresoras-estado.png" alt="Página de estado de la Sovol SV06 con temperaturas, movimiento de ejes, consola y macros" width="1920" height="968" loading="lazy"></a><figcaption><strong>Control en directo</strong>: temperaturas, ejes, consola y macros con Klipper.</figcaption></figure>
+    <figure class="shot"><a href="assets/impresoras-camara.png"><img src="assets/impresoras-camara.png" alt="Pestaña Cámaras de la Sovol SV06 con la imagen de la cama de impresión" width="1171" height="958" loading="lazy"></a><figcaption><strong>Cámara</strong>, como captura o en directo.</figcaption></figure>
+  </div>
+  <div class="callout"><strong>Usa la dirección IP.</strong> Los nombres terminados en <code>.local</code> no suelen funcionar desde Docker. Los datos que pide cada integración están en el <a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#añadir-una-impresora-e-imprimir-directamente">README</a>.</div>
+</div></section>
+
+<section class="alt" id="repetir"><div class="wrap">
+  <span class="pill">Repetir sin adivinar</span>
+  <h2>¿Salió perfecta? Vuelve a imprimirla igual.</h2>
+  <p class="sub">Cada revisión guarda su G-code y sus ajustes en la ficha del modelo 3D. No hace falta recordar qué valores funcionaron.</p>
+  <ol class="steps">
+    <li><h3>Anota el resultado</h3><p>Cuando una impresión salga bien, usa <strong>Registrar resultado</strong> para guardarlo en el historial del modelo.</p></li>
+    <li><h3>Recomienda la revisión</h3><p>Pulsa <strong>Recomendar</strong>. Será la que aparezca elegida al abrir el modelo.</p></li>
+    <li><h3>Envíala de nuevo</h3><p>Pulsa <strong>Enviar a impresora</strong>: el mismo G-code, con la misma capa, temperaturas, velocidades y relleno.</p></li>
+  </ol>
+  <div class="callout"><strong>Antes de iniciar,</strong> comprueba que la cama está libre, que el filamento es el de la revisión y que el G-code se laminó para esa impresora.</div>
 </div></section>
 
 <section id="stepweave"><div class="wrap split rev">
@@ -226,7 +266,7 @@ bash native/start.sh      # Ctrl+C lo detiene</code></pre>
 
 <footer><div class="wrap fgrid">
   <div><strong style="color:var(--text)">PrintStash Slice</strong><br>Fork independiente de PrintStash con laminado OrcaSlicer. No afiliado al proyecto original.</div>
-  <div><h4>Producto</h4><a href="#laminar">Laminar</a><a href="#demostracion">Demostración</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a></div>
+  <div><h4>Producto</h4><a href="#laminar">Laminar</a><a href="#demostracion">Demostración</a><a href="#imprimir">Imprimir</a><a href="#stepweave">StepWeave</a><a href="#externo">Laminador externo</a></div>
   <div><h4>Instalación</h4><a href="#docker">Docker</a><a href="#linux">Linux o WSL2</a><a href="#pinokio">Pinokio</a><a href="#actualizar">Actualizar imágenes</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice#readme">README</a><a href="https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo">Extensión para Chrome</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md">Guía de la extensión</a><a href="extension-privacy.html">Privacidad de la extensión</a></div>
   <div><h4>Proyecto</h4><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice">GitHub</a><a href="https://github.com/RafaelReyesCarmona/PrintStash-Slice/issues">Incidencias</a><a href="https://www.printstash.org/es/">PrintStash original</a></div>
 </div></footer>

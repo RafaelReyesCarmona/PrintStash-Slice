@@ -1,4 +1,4 @@
-import json, re, os, shlex, signal, subprocess, tempfile, threading, time, uuid
+import json, re, os, shlex, signal, subprocess, tempfile, threading, time, uuid, zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query
@@ -310,6 +310,38 @@ EXCLUDED_PRESET_KEYS = {
     "instantiation",
 }
 
+PROJECT_SETTINGS = "Metadata/project_settings.config"
+
+
+def without_embedded_scripts(model_path: str, job_dir: Path) -> str:
+    """Devuelve el modelo sin los scripts de post-proceso guardados en su proyecto.
+
+    OrcaSlicer CLI rechaza (-19) un 3MF que los lleve, aunque estén vacíos. No se
+    desactiva esa comprobación: un modelo descargado no debe traer comandos. El
+    post-proceso que elige el usuario se ejecuta aparte, después de laminar.
+    """
+    if Path(model_path).suffix.lower() != ".3mf":
+        return model_path
+    try:
+        with zipfile.ZipFile(model_path) as source:
+            settings = json.loads(source.read(PROJECT_SETTINGS))
+            if not settings.get("post_process"):
+                return model_path
+            settings["post_process"] = []
+            cleaned = job_dir / "model.3mf"
+            with zipfile.ZipFile(cleaned, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as target:
+                for item in source.infolist():
+                    if item.filename == PROJECT_SETTINGS:
+                        target.writestr(PROJECT_SETTINGS, json.dumps(settings))
+                        continue
+                    with source.open(item) as reader, target.open(item.filename, "w", force_zip64=True) as writer:
+                        shutil.copyfileobj(reader, writer)
+            return str(cleaned)
+    except (KeyError, ValueError, AttributeError, zipfile.BadZipFile):
+        # Sin ajustes de proyecto, o ilegible: que decida OrcaSlicer.
+        return model_path
+
+
 def sanitize_orca_json(data: Dict[str, Any]) -> Dict[str, Any]:
     """Limpia valores None y claves de herencia/catálogo incompatibles con CLI."""
     cleaned: Dict[str, Any] = {}
@@ -617,7 +649,7 @@ def _run_slice(req: SliceRequest, job_id: str, job_dir: Path):
         "--load-filaments", str(merged_filament),
         "--before-layer-change-gcode", printer_data["before_layer_change_gcode"],
         "--outputdir", str(job_out_dir),
-        req.model_path,
+        without_embedded_scripts(req.model_path, job_dir),
     ]
 
     try:

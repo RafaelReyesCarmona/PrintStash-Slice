@@ -251,6 +251,22 @@ class TestAttach:
         stored = list((library / "files" / "_objects" / "v0").glob("*.gcode"))
         assert len(stored) == 1
 
+    def test_the_attached_file_is_registered_where_it_was_stored(
+        self, slicer_client, library
+    ):
+        staged = _stage(library, "file_10_abcdef12.gcode")
+
+        slicer_client.post(
+            "/api/v1/slicer/files/10/attach", json={"gcode_staging_path": str(staged)}
+        )
+
+        with sqlite3.connect(library / "db" / "printstash.sqlite") as conn:
+            (path,) = conn.execute(
+                "SELECT path FROM files ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+        assert Path(path).is_relative_to(library)
+        assert Path(path).is_file()
+
     def test_a_second_attach_cannot_duplicate_the_file(self, slicer_client, library):
         staged = _stage(library, "file_10_eeeeeeee.gcode")
         body = {"gcode_staging_path": str(staged)}

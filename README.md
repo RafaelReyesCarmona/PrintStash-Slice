@@ -83,6 +83,31 @@ Para opciones avanzadas (PostgreSQL, almacenamiento remoto, SSO, puertos) consul
 [guía de instalación del proyecto original](https://www.printstash.org/es/docs/getting-started/installation/) y
 [`docker-compose.advanced.yml`](./docker-compose.advanced.yml).
 
+### Instalar sin Docker en Linux o WSL2 (prototipo)
+
+`native/install.sh` instala PrintStash Slice directamente en **Ubuntu 24.04 o posterior, x86-64**, también dentro de
+WSL2. No usa contenedores: el laminado llama al ejecutable de OrcaSlicer y después a StepWeave. Necesita unos 5 GB libres.
+
+En Windows, abre primero PowerShell, ejecuta `wsl --install -d Ubuntu-24.04` y entra en Ubuntu. Después, dentro de Linux:
+
+```bash
+git clone https://github.com/RafaelReyesCarmona/PrintStash-Slice.git
+cd PrintStash-Slice
+bash native/install.sh    # pide la contraseña solo si faltan paquetes del sistema
+bash native/start.sh      # Ctrl+C lo detiene; también: bash native/stop.sh
+```
+
+Abre **<http://localhost:3030>** (en WSL2, desde el navegador de Windows) y crea la cuenta de administrador.
+
+- **Tu StepWeave en Python:** copia `stepweave_bricklayers.py` en `~/.local/share/printstash-slice/` y repite la
+  instalación. Debe tener una función `main()`. Sin él se usa el módulo compilado del repositorio.
+- **Tu propio OrcaSlicer:** `ORCA_BIN=/ruta/a/OrcaSlicer.AppImage bash native/install.sh`. Debe ser la versión de Linux.
+- **Datos:** están en `~/.local/share/printstash-slice/data`. Haz una copia de seguridad antes de actualizar.
+- **Actualizar:** detén la aplicación, ejecuta `git pull` y repite `bash native/install.sh`.
+- **Puerto y red:** `PRINTSTASH_PORT=3040` cambia el puerto (usa también los dos siguientes) y
+  `PRINTSTASH_BIND=0.0.0.0` abre la aplicación a la red local. Indícalos al ejecutar `native/start.sh`.
+- **No incluye** la pasarela de vídeo de las cámaras, el conversor de BGCODE ni los módulos acelerados de la imagen Docker.
+
 ### Usar con Pinokio
 
 [Pinokio](https://pinokio.co/) instala, arranca y detiene PrintStash Slice con botones, sin escribir comandos. Usa las

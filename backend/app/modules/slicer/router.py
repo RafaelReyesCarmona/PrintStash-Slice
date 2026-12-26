@@ -396,7 +396,7 @@ async def attach_gcode_to_model(file_id: int, req: AttachGcodeRequest):
             display_name += ".gcode"
 
         now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")
-        db_file_path = f"/data/files/_objects/v0/{dest_filename}"
+        db_file_path = str(dest_path)
 
         row_ver = cur.execute(
             f"SELECT COALESCE(MAX(version), 0) + 1 FROM {file_table} WHERE model_id = ?",

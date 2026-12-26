@@ -1,24 +1,32 @@
-import json, re, os, shlex, signal, subprocess, threading, time, uuid
+import json, re, os, shlex, signal, subprocess, tempfile, threading, time, uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel
 import shutil
 
 app = FastAPI(title="PrintStash OrcaSlicer Worker")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+if os.getenv("ORCA_LOCAL_ONLY") == "1":
+    # Sin contenedor, el worker escucha en el equipo del usuario: sin CORS y con
+    # el Host comprobado, una página web cualquiera no puede darle órdenes.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
+else:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
-PROFILES_DIR = Path("/opt/profiles-db")
+PROFILES_DIR = Path(os.getenv("ORCA_PROFILES_DIR", "/opt/profiles-db"))
 CUSTOM_PROFILES_DIR = Path(os.getenv("ORCA_CUSTOM_PROFILES_DIR", "/data/custom_profiles"))
-ORCA_BIN = "/opt/orcaslicer-bin/AppRun"
+ORCA_BIN = os.getenv("ORCA_BIN", "/opt/orcaslicer-bin/AppRun")
+# StepWeave se distribuye compilado para CPython 3.12.
+SCRIPT_PYTHON = os.getenv("ORCA_SCRIPT_PYTHON", "python3")
 TEMP_DIR = Path(os.getenv("ORCA_TEMP_DIR", "/tmp/orca_jobs"))
 
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
@@ -72,7 +80,7 @@ def sweep_job_dirs(max_age_s: Optional[float] = None) -> int:
             entry.unlink(missing_ok=True)
         removed += 1
     # xvfb-run deja sus carpetas de autenticación si se interrumpe a la fuerza.
-    for leftover in Path("/tmp").glob("xvfb-run.*"):
+    for leftover in Path(tempfile.gettempdir()).glob("xvfb-run.*"):
         try:
             if max_age_s is None or now - leftover.stat().st_mtime >= max_age_s:
                 shutil.rmtree(leftover, ignore_errors=True)
@@ -186,7 +194,7 @@ def build_profiles_cache(force: bool = False) -> Dict[str, List[Dict[str, Any]]]
             continue
         is_custom = (root == CUSTOM_PROFILES_DIR)
         for p in root.rglob("*.json"):
-            if any(part.startswith("_") for part in p.parts):
+            if any(part.startswith("_") for part in p.relative_to(root).parts):
                 continue
 
             try:
@@ -641,7 +649,7 @@ def _run_slice(req: SliceRequest, job_id: str, job_dir: Path):
         before_files = set(job_out_dir.glob("*.gcode"))
         before_mtime = os.path.getmtime(local_gcode)
 
-        runner = "python3" if script_path.suffix == ".py" else "bash"
+        runner = SCRIPT_PYTHON if script_path.suffix == ".py" else "bash"
         env = os.environ.copy()
         env["SLIC3R_PP_OUTPUT_NAME"] = local_gcode
 

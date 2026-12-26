@@ -1,4 +1,5 @@
 import { expectOk, getJson, jsonHeaders, requestApi, type GetJsonOptions } from "@/lib/api/request";
+import { parseApiError } from "@/lib/errors";
 import type { JobAccepted, JobStatus, StorageOperations } from "@/types";
 
 export type BackupRunOutcome = "running" | "completed" | "partial" | "failed";
@@ -131,17 +132,66 @@ export function backupFromJob(job: JobStatus): BackupMeta | null {
   };
 }
 
+export interface UploadedBackup extends BackupMeta {
+  /** The archive came from a library at another path and was rewritten for this one. */
+  paths_adapted?: boolean;
+  /** Saved credentials this installation could not decrypt; they must be entered again. */
+  cleared_credentials?: number;
+}
+
+export interface LibraryPaths {
+  data_dir: string | null;
+  thumb_dir: string | null;
+}
+
+/** The two library paths of a `backup_library_path_differs` refusal. */
+export interface LibraryPathConflict {
+  source: LibraryPaths;
+  current: LibraryPaths;
+}
+
+interface LibraryPathRefusal extends Partial<LibraryPathConflict> {
+  code?: string;
+}
+
+/**
+ * Both paths when *cause* asks for consent to adapt an uploaded backup, or null.
+ * The refusal's code travels beside the paths, so it is read from the body.
+ */
+export function libraryPathConflict(cause: unknown): LibraryPathConflict | null {
+  const error = parseApiError(cause);
+  if (error.status !== 409) return null;
+  let refusal: LibraryPathRefusal | undefined;
+  try {
+    const body: { detail?: LibraryPathRefusal } = JSON.parse(error.detail);
+    refusal = body.detail;
+  } catch {
+    return null;
+  }
+  if (refusal?.code !== "backup_library_path_differs") return null;
+  const { source, current } = refusal;
+  return source && current ? { source, current } : null;
+}
+
+/**
+ * A backup of a library stored at another path is refused with
+ * `backup_library_path_differs` unless *adaptPaths* carries the consent to rewrite it.
+ */
 export function uploadBackup(
   file: File,
+  adaptPaths: boolean,
   options: Pick<GetJsonOptions, "signal"> = {},
-): Promise<BackupMeta> {
+): Promise<UploadedBackup> {
   const body = new FormData();
   body.append("file", file);
-  return requestApi<BackupMeta>("/api/v1/backups/upload", {
-    method: "POST",
-    body,
-    signal: options.signal,
-  });
+  return requestApi<UploadedBackup>(
+    `/api/v1/backups/upload${adaptPaths ? "?adapt_paths=true" : ""}`,
+    {
+      method: "POST",
+      body,
+      signal: options.signal,
+    },
+  );
 }
 
 export function listBackups(): Promise<BackupMeta[]> {

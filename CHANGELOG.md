@@ -6,6 +6,7 @@
 
 - **Pinokio launcher.** Install, start, stop and update PrintStash Slice from [Pinokio](https://pinokio.co/) without Docker, on Ubuntu 24.04 or on Windows with WSL2. See the [README](README.md#usar-con-pinokio).
 - **Docker-free install for Linux and WSL2 (prototype).** `native/install.sh` runs PrintStash Slice on Ubuntu 24.04 or later, calling the OrcaSlicer executable and StepWeave directly. See the [README](README.md#instalar-sin-docker-en-linux-o-wsl2-prototipo).
+- **Import a backup from another library path.** Uploading a backup whose library was stored in a different folder now shows both paths and asks whether to adapt it to this installation. Credentials that this installation cannot decrypt are removed and must be entered again. See the [README](README.md#pasar-la-biblioteca-de-docker).
 - **Move a Docker library to the Docker-free install.** `PRINTSTASH_DATA=/data` keeps the paths of a library copied from the Docker volume. See the [README](README.md#pasar-la-biblioteca-de-docker).
 - **Optional Home view.** See prints and imports that need attention, follow running prints, and reopen a recent Model or collection. Choose Home or Library in Settings for this browser. Library remains the default.
 - **Printer cameras.** Add multiple cameras per printer with a primary view, fresh camera tests, separate camera grants, and a go2rtc gateway for network video protocols and live feeds. The all-in-one image includes the gateway, and the advanced Compose stack runs it as a separate service.

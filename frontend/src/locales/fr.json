@@ -5298,6 +5298,13 @@
   "Saved to an existing Model. Open it to review files and revisions.": "Enregistré dans un modèle existant. Ouvrez-le pour consulter les fichiers et les révisions.",
   "settings.backupFilenameInvalid": "Utilisez le nom de fichier d’origine de la sauvegarde PrintStash. Téléchargez-la à nouveau si elle a été renommée.",
   "settings.backupArchiveInvalid": "Ce fichier n’est pas une sauvegarde PrintStash valide. Téléchargez ou créez une nouvelle sauvegarde, puis envoyez-la.",
+  "settings.backupPathTitle": "Cette sauvegarde provient d’un autre chemin",
+  "settings.backupPathDescription": "Sa bibliothèque était stockée dans un autre dossier. Voulez-vous adapter la sauvegarde au dossier de cette installation ? Vous devrez peut-être saisir à nouveau les identifiants enregistrés des imprimantes et des services.",
+  "settings.backupPathSource": "Dossiers de la sauvegarde",
+  "settings.backupPathCurrent": "Dossiers de cette installation",
+  "settings.backupPathAccept": "Oui, l’adapter",
+  "settings.backupPathRefused": "Cette sauvegarde ne peut pas être importée, car le chemin de sa bibliothèque est différent de celui de cette installation.",
+  "settings.backupCredentialsCleared": "Certains identifiants enregistrés n’ont pas pu être lus ici et ont été retirés de la sauvegarde. Après la restauration, saisissez-les à nouveau pour vos imprimantes et services.",
   "settings.backupAlreadyExists": "Cette copie de sauvegarde existe déjà. Utilisez la sauvegarde répertoriée ou choisissez une autre archive.",
   "similarity.matchesTab": "Correspondances",
   "similarity.settingsTab": "Paramètres d’analyse",
@@ -7034,6 +7041,10 @@
   "settings.backupCreatedFiles": {
     "one": "Sauvegarde créée — {count} fichier, {size} Mo",
     "other": "Sauvegarde créée — {count} fichiers, {size} Mo"
+  },
+  "settings.backupAdaptedFiles": {
+    "one": "Sauvegarde adaptée et envoyée — {count} fichier",
+    "other": "Sauvegarde adaptée et envoyée — {count} fichiers"
   },
   "settings.backupUploadedFiles": {
     "one": "Sauvegarde envoyée — {count} fichier",

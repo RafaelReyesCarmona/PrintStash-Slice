@@ -37197,7 +37197,20 @@
     },
     "/api/v1/backups/upload": {
       "post": {
+        "description": "Registers a backup archive. One made by a local library stored at another path is refused with 409 `backup_library_path_differs` and both paths; send it again with `adapt_paths=true` to rewrite its paths for this installation. `cleared_credentials` counts saved credentials this installation's secrets key could not read, which must be entered again.",
         "operationId": "upload_backup_api_v1_backups_upload_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "adapt_paths",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Adapt Paths",
+              "type": "boolean"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {

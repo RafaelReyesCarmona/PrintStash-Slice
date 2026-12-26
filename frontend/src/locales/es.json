@@ -5298,6 +5298,13 @@
   "Saved to an existing Model. Open it to review files and revisions.": "Se ha guardado en un Modelo existente. Ábrelo para revisar los archivos y las revisiones.",
   "settings.backupFilenameInvalid": "Usa el nombre original de la copia de PrintStash. Si lo has cambiado, vuelve a descargar la copia.",
   "settings.backupArchiveInvalid": "Este archivo no es una copia válida de PrintStash. Descarga o crea una nueva copia y vuelve a subirla.",
+  "settings.backupPathTitle": "Esta copia viene de otra ruta",
+  "settings.backupPathDescription": "Su biblioteca estaba guardada en una carpeta distinta. ¿Quieres adaptar la copia a la carpeta de esta instalación? Puede que tengas que volver a introducir las credenciales guardadas de impresoras y servicios.",
+  "settings.backupPathSource": "Carpetas de la copia",
+  "settings.backupPathCurrent": "Carpetas de esta instalación",
+  "settings.backupPathAccept": "Sí, adaptarla",
+  "settings.backupPathRefused": "Esta copia de seguridad no puede importarse porque la ruta de su biblioteca es distinta a la de esta instalación.",
+  "settings.backupCredentialsCleared": "Algunas credenciales guardadas no se pueden leer aquí y se han quitado de la copia. Después de restaurarla, vuelve a introducirlas en tus impresoras y servicios.",
   "settings.backupAlreadyExists": "Esta copia ya existe. Usa la copia de la lista o elige otro archivo.",
   "similarity.matchesTab": "Coincidencias",
   "similarity.settingsTab": "Ajustes del análisis",
@@ -7034,6 +7041,10 @@
   "settings.backupCreatedFiles": {
     "one": "Copia de seguridad creada — {count} archivo, {size} MB",
     "other": "Copia de seguridad creada — {count} archivos, {size} MB"
+  },
+  "settings.backupAdaptedFiles": {
+    "one": "Copia adaptada y subida — {count} archivo",
+    "other": "Copia adaptada y subida — {count} archivos"
   },
   "settings.backupUploadedFiles": {
     "one": "Copia de seguridad cargada — {count} archivo",

@@ -138,6 +138,12 @@ curl \
    **Settings → Backup**. Uploaded archives are size-bounded and fully validated
    before they are registered or offered for restore.
 
+   If the archive's local library was stored at another path, PrintStash shows
+   both paths and asks before adapting it; the API refuses it with
+   `backup_library_path_differs` until the upload carries `adapt_paths=true`.
+   Put the original secrets key in place first to keep saved credentials:
+   adapting removes the ones this installation cannot decrypt.
+
 6. Restore the chosen backup. Pass `source_ref` when the id is present in more
    than one location:
 

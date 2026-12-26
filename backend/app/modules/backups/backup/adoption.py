@@ -8,6 +8,7 @@ import secrets
 import shutil
 import tarfile
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
 
@@ -16,6 +17,7 @@ from sqlmodel import select
 import app.modules.backups.backup.archive_format as _archive_format_module
 import app.modules.backups.backup.catalogue as _catalogue_module
 import app.modules.backups.backup.contracts as _contracts_module
+import app.modules.backups.backup.path_adaptation as _path_adaptation_module
 import app.modules.backups.backup.snapshot as _snapshot_module
 import app.modules.backups.backup.targets as _targets_module
 import app.modules.backups.backup.verification as _verification_module
@@ -41,6 +43,14 @@ from app.modules.storage.storage_ownership import (
 from app.runtime.maintenance import exclusive_backup_operation
 
 logger = get_logger(__name__)
+
+
+@dataclass(frozen=True)
+class UploadedBackup:
+    """A registered upload; ``adaptation`` is set when its paths were changed."""
+
+    meta: _contracts_module.BackupMeta
+    adaptation: _path_adaptation_module.AdaptationResult | None
 
 
 def _validate_archive_for_adoption(archive_path: Path) -> _contracts_module.BackupMeta:
@@ -691,9 +701,17 @@ def adopt_local_backup(filename: str) -> _contracts_module.BackupMeta:
 
 @exclusive_backup_operation
 def upload_backup_archive(
-    filename: str, source: BinaryIO, *, expected_size: int | None = None
-) -> _contracts_module.BackupMeta:
-    """Validate and register a backup archive uploaded by an administrator."""
+    filename: str,
+    source: BinaryIO,
+    *,
+    expected_size: int | None = None,
+    adapt_paths: bool = False,
+) -> UploadedBackup:
+    """Validate and register a backup archive uploaded by an administrator.
+
+    An archive of a library stored at another path raises
+    ``BackupLibraryPathDiffersError`` until the administrator agrees to adapt it.
+    """
     estimate = (
         expected_size
         if expected_size is not None and 0 <= expected_size <= settings.max_upload_bytes
@@ -707,12 +725,12 @@ def upload_backup_archive(
             )
         ],
     ):
-        return _upload_backup_archive(filename, source)
+        return _upload_backup_archive(filename, source, adapt_paths=adapt_paths)
 
 
 def _upload_backup_archive(
-    filename: str, source: BinaryIO
-) -> _contracts_module.BackupMeta:
+    filename: str, source: BinaryIO, *, adapt_paths: bool
+) -> UploadedBackup:
     if not filename or "\\" in filename or Path(filename).name != filename:
         raise ValueError("backup_filename_invalid")
     if not filename.startswith(
@@ -741,6 +759,14 @@ def _upload_backup_archive(
             max_bytes=settings.max_upload_bytes,
             digest=digest,
         )
+        archive_sha256 = digest.hexdigest()
+        adaptation = None
+        foreign = _path_adaptation_module.foreign_library_paths(staged)
+        if foreign is not None:
+            if not adapt_paths:
+                raise foreign
+            adaptation = _path_adaptation_module.adapt_archive(staged)
+            archive_sha256 = _archive_format_module._sha256_path(staged)
         meta = _validate_archive_for_adoption(staged)
         backend = LocalStorageBackend()
         with get_session_factory().session() as session:
@@ -750,7 +776,7 @@ def _upload_backup_archive(
                 str(archive_path),
                 staged,
                 object_kind="backup",
-                sha256=digest.hexdigest(),
+                sha256=archive_sha256,
                 move=True,
             )
             receipt = publication.receipt
@@ -758,7 +784,11 @@ def _upload_backup_archive(
                 session,
                 action="backup.upload",
                 resource_type="backup",
-                diff={"backup_id": backup_id, "size_bytes": receipt.size},
+                diff={
+                    "backup_id": backup_id,
+                    "size_bytes": receipt.size,
+                    "paths_adapted": adaptation is not None,
+                },
             )
             session.flush()
             adopt_publication(session, publication)
@@ -769,7 +799,7 @@ def _upload_backup_archive(
         meta.path = str(archive_path)
         meta.location = "local"
         meta.size_bytes = receipt.size
-        meta.archive_sha256 = digest.hexdigest()
+        meta.archive_sha256 = archive_sha256
         meta.provider_ref = provider_ref
         meta.namespace = namespace
         meta.source_ref = _targets_module.source_reference(
@@ -778,7 +808,7 @@ def _upload_backup_archive(
             path=str(archive_path),
             provider_ref=provider_ref,
         )
-        return meta
+        return UploadedBackup(meta=meta, adaptation=adaptation)
     finally:
         staged.unlink(missing_ok=True)
 

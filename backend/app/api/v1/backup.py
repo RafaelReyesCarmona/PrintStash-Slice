@@ -6,6 +6,7 @@ import gzip
 import tarfile
 import uuid
 import zlib
+from dataclasses import asdict
 from pathlib import Path
 
 from fastapi import (
@@ -26,6 +27,7 @@ import app.modules.backups.backup.caches as backup_caches
 import app.modules.backups.backup.catalogue as backup_catalogue
 import app.modules.backups.backup.contracts as backup_contracts
 import app.modules.backups.backup.deletion as backup_deletion
+import app.modules.backups.backup.path_adaptation as backup_path_adaptation
 import app.modules.backups.backup.restore as backup_restore
 import app.modules.backups.backup.snapshot as backup_snapshot
 import app.modules.backups.backup.verification as backup_verification
@@ -150,12 +152,33 @@ def retry_backup_destination(
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(require_superuser)],
     summary="Upload an existing backup archive",
+    description=(
+        "Registers a backup archive. One made by a local library stored at "
+        "another path is refused with 409 `backup_library_path_differs` and both "
+        "paths; send it again with `adapt_paths=true` to rewrite its paths for "
+        "this installation. `cleared_credentials` counts saved credentials this "
+        "installation's secrets key could not read, which must be entered again."
+    ),
 )
-def upload_backup(file: UploadFile = File(...)) -> dict:
+def upload_backup(
+    file: UploadFile = File(...), adapt_paths: bool = Query(False)
+) -> dict:
     try:
-        meta = backup_adoption.upload_backup_archive(
-            file.filename or "", file.file, expected_size=file.size
+        uploaded = backup_adoption.upload_backup_archive(
+            file.filename or "",
+            file.file,
+            expected_size=file.size,
+            adapt_paths=adapt_paths,
         )
+    except backup_path_adaptation.BackupLibraryPathDiffersError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": str(exc),
+                "source": asdict(exc.source),
+                "current": asdict(exc.current),
+            },
+        ) from exc
     except UploadTooLarge as exc:
         raise HTTPException(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
@@ -167,7 +190,11 @@ def upload_backup(file: UploadFile = File(...)) -> dict:
         raise HTTPException(status_code=409, detail="backup_archive_invalid") from exc
     except (ValueError, RuntimeError, OSError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    meta = uploaded.meta
+    adaptation = uploaded.adaptation
     return {
+        "paths_adapted": adaptation is not None,
+        "cleared_credentials": adaptation.cleared_credentials if adaptation else 0,
         "backup_id": meta.id,
         "created_at": meta.created_at,
         "size_bytes": meta.size_bytes,

@@ -1341,7 +1341,9 @@ class TestUploadBackupArchive:
             original.id, source_ref=original.source_ref
         )
 
-        uploaded = backup_adoption.upload_backup_archive(filename, io.BytesIO(payload))
+        uploaded = backup_adoption.upload_backup_archive(
+            filename, io.BytesIO(payload)
+        ).meta
 
         assert Path(uploaded.path).read_bytes() == payload
         assert (

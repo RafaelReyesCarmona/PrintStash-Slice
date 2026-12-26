@@ -5298,6 +5298,13 @@
   "Saved to an existing Model. Open it to review files and revisions.": "In einem vorhandenen Modell gespeichert. Öffne es, um Dateien und Revisionen zu prüfen.",
   "settings.backupFilenameInvalid": "Verwende den ursprünglichen PrintStash-Backup-Dateinamen. Lade das Backup erneut herunter, falls es umbenannt wurde.",
   "settings.backupArchiveInvalid": "Diese Datei ist kein gültiges PrintStash-Backup. Lade ein neues Backup herunter oder erstelle eines und lade es anschließend hoch.",
+  "settings.backupPathTitle": "Dieses Backup stammt aus einem anderen Pfad",
+  "settings.backupPathDescription": "Die Bibliothek lag in einem anderen Ordner. Möchtest du das Backup an den Ordner dieser Installation anpassen? Gespeicherte Zugangsdaten für Drucker und Dienste müssen eventuell erneut eingegeben werden.",
+  "settings.backupPathSource": "Ordner des Backups",
+  "settings.backupPathCurrent": "Ordner dieser Installation",
+  "settings.backupPathAccept": "Ja, anpassen",
+  "settings.backupPathRefused": "Dieses Backup kann nicht importiert werden, weil sein Bibliothekspfad von dem dieser Installation abweicht.",
+  "settings.backupCredentialsCleared": "Einige gespeicherte Zugangsdaten konnten hier nicht gelesen werden und wurden aus dem Backup entfernt. Gib sie nach der Wiederherstellung für deine Drucker und Dienste erneut ein.",
   "settings.backupAlreadyExists": "Diese Backup-Kopie ist bereits vorhanden. Verwende das aufgeführte Backup oder wähle ein anderes Archiv aus.",
   "similarity.matchesTab": "Treffer",
   "similarity.settingsTab": "Analyse-Einstellungen",
@@ -7034,6 +7041,10 @@
   "settings.backupCreatedFiles": {
     "one": "Backup erstellt — {count} Datei, {size} MB",
     "other": "Backup erstellt — {count} Dateien, {size} MB"
+  },
+  "settings.backupAdaptedFiles": {
+    "one": "Backup angepasst und hochgeladen — {count} Datei",
+    "other": "Backup angepasst und hochgeladen — {count} Dateien"
   },
   "settings.backupUploadedFiles": {
     "one": "Backup hochgeladen — {count} Datei",

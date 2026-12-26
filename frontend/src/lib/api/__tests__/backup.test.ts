@@ -25,6 +25,7 @@ import {
   createBackup,
   downloadBackup,
   deleteBackup,
+  libraryPathConflict,
   listBackupSources,
   listBackups,
   listBackupRuns,
@@ -35,6 +36,7 @@ import {
   restoreBackup,
   uploadBackup,
 } from "@/lib/api/backup";
+import { ApiError } from "@/lib/errors";
 import { aJob } from "@/test-support/factories";
 
 import { expectRequest, fetchMock, lastCall, respondWith } from "./_wire";
@@ -135,10 +137,32 @@ describe("uploadBackup", () => {
       type: "application/gzip",
     });
 
-    await uploadBackup(archive);
+    await uploadBackup(archive, false);
 
     expectRequest("/api/v1/backups/upload", "POST");
     expect(fetchMock.mock.calls.at(-1)?.[1]?.body).toBeInstanceOf(FormData);
+  });
+});
+
+describe("libraryPathConflict", () => {
+  const PATHS = {
+    source: { data_dir: "/data/files", thumb_dir: null },
+    current: { data_dir: "/home/me/files", thumb_dir: "/home/me/thumbs" },
+  };
+
+  it("reads both paths from the refusal", () => {
+    const body = JSON.stringify({ detail: { code: "backup_library_path_differs", ...PATHS } });
+
+    expect(libraryPathConflict(new ApiError(409, "409", body))).toEqual(PATHS);
+  });
+
+  it.each([
+    ["another refusal", 409, '{"detail":"backup_already_exists"}'],
+    ["a refusal without paths", 409, '{"detail":{"code":"backup_library_path_differs"}}'],
+    ["a proxy page", 409, "<html></html>"],
+    ["a server failure", 500, '{"detail":{"code":"backup_library_path_differs"}}'],
+  ])("ignores %s", (_name, status, body) => {
+    expect(libraryPathConflict(new ApiError(status, String(status), body))).toBeNull();
   });
 });
 

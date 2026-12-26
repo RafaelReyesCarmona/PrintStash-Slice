@@ -171,6 +171,8 @@ import {
   regenerateDerivatives,
   restartPrintStash,
 } from "@/lib/api";
+import { libraryPathConflict } from "@/lib/api/backup";
+import type { LibraryPathConflict, LibraryPaths } from "@/lib/api/backup";
 import type {
   BackupMeta,
   UnownedBackupCandidate,
@@ -483,6 +485,16 @@ function backupSourceDescription(backup: BackupMeta, t: ReturnType<typeof useI18
   return t("settings.backupExactSource", {
     source: `${backup.location} · ${source}${namespace}${hash}`,
   });
+}
+
+function libraryPathList(paths: LibraryPaths) {
+  return [paths.data_dir, paths.thumb_dir]
+    .filter((path) => path !== null)
+    .map((path) => (
+      <dd key={path} className="font-mono break-all">
+        {path}
+      </dd>
+    ));
 }
 
 function restoreSourceDescription(backup: BackupMeta, t: ReturnType<typeof useI18n>["t"]): string {
@@ -934,6 +946,10 @@ export function SettingsPanel() {
   const [adoptingS3Backup, setAdoptingS3Backup] = useState(false);
   const [adoptingRemoteBackup, setAdoptingRemoteBackup] = useState(false);
   const [uploadingBackup, setUploadingBackup] = useState(false);
+  const [foreignBackup, setForeignBackup] = useState<{
+    file: File;
+    conflict: LibraryPathConflict;
+  } | null>(null);
   const [restoringBackup, setRestoringBackup] = useState(false);
   const [deletingBackup, setDeletingBackup] = useState<string | null>(null);
 
@@ -1314,19 +1330,40 @@ export function SettingsPanel() {
     }
   }
 
-  async function handleBackupUpload(file: File) {
+  async function handleBackupUpload(file: File, adaptPaths = false) {
     const session = getSessionVersion();
     setUploadingBackup(true);
     try {
-      const receipt = await backupCommand.run({ kind: "upload", session, file });
+      const receipt = await backupCommand.run({ kind: "upload", session, file, adaptPaths });
       if (!accountCurrent(session)) return;
-      if (receipt.kind !== "saved") throw new Error("Expected an uploaded backup receipt");
-      toast.success(uiText("settings.backupUploadedFiles", { count: receipt.backup.file_count }));
+      if (receipt.kind !== "uploaded") throw new Error("Expected an uploaded backup receipt");
+      const { file_count, paths_adapted, cleared_credentials } = receipt.backup;
+      toast.success(
+        uiText(paths_adapted ? "settings.backupAdaptedFiles" : "settings.backupUploadedFiles", {
+          count: file_count,
+        }),
+      );
+      if (cleared_credentials) toast.warning(t("settings.backupCredentialsCleared"));
     } catch (error) {
-      if (accountCurrent(session)) toast.error(error);
+      if (!accountCurrent(session)) return;
+      const conflict = adaptPaths ? null : libraryPathConflict(error);
+      if (conflict) setForeignBackup({ file, conflict });
+      else toast.error(error);
     } finally {
       if (accountCurrent(session)) setUploadingBackup(false);
     }
+  }
+
+  function refuseBackupAdaptation() {
+    setForeignBackup(null);
+    toast.error(t("settings.backupPathRefused"));
+  }
+
+  function acceptBackupAdaptation() {
+    if (!foreignBackup) return;
+    const { file } = foreignBackup;
+    setForeignBackup(null);
+    void handleBackupUpload(file, true);
   }
 
   async function saveBackupRetention() {
@@ -2774,6 +2811,29 @@ export function SettingsPanel() {
           }
           confirmLabel={uiText("Restore")}
         />
+        <ConfirmModal
+          open={foreignBackup !== null && !!user?.is_superuser}
+          variant="default"
+          onClose={refuseBackupAdaptation}
+          onConfirm={acceptBackupAdaptation}
+          title={t("settings.backupPathTitle")}
+          description={t("settings.backupPathDescription")}
+          confirmLabel={t("settings.backupPathAccept")}
+          cancelLabel={uiText("No")}
+        >
+          {foreignBackup && (
+            <dl className="grid gap-3 text-sm">
+              <div>
+                <dt className="text-muted-foreground">{t("settings.backupPathSource")}</dt>
+                {libraryPathList(foreignBackup.conflict.source)}
+              </div>
+              <div>
+                <dt className="text-muted-foreground">{t("settings.backupPathCurrent")}</dt>
+                {libraryPathList(foreignBackup.conflict.current)}
+              </div>
+            </dl>
+          )}
+        </ConfirmModal>
         <ConfirmModal
           open={deleteBackupTarget !== null && !backupsDenied && !!user?.is_superuser}
           onClose={() => {

@@ -141,9 +141,22 @@ En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranq
 
 ### Pasar la biblioteca de Docker
 
-Una copia de seguridad hecha con Docker **no se puede restaurar** en una instalación sin Docker con otra carpeta de datos:
-da el error `backup_restore_key_outside_storage`, porque guarda rutas de `/data`. Tampoco incluye la clave que cifra
-las credenciales. Copia la carpeta `/data` completa, que lo trae todo: modelos, usuarios, ajustes y perfiles propios.
+Hay dos formas.
+
+**Con una copia de seguridad.** Sirve para cualquier instalación que guarde la biblioteca en otra carpeta, no solo Docker:
+
+1. En la instalación de origen, entra en **Ajustes → Copias de seguridad**, crea una copia y descárgala. No le cambies el nombre.
+2. En la nueva, pulsa **Subir copia**. Si la biblioteca estaba en otra ruta (por ejemplo, `/data`), PrintStash enseña las
+   dos rutas y pregunta si quieres adaptarla:
+   - **No:** la copia no se importa.
+   - **Sí, adaptarla:** cambia las rutas dentro de la copia (`manifest.json` y base de datos) y la guarda. El archivo que
+     tienes descargado no se modifica.
+3. Pulsa **Restaurar** en esa copia. Reemplaza la biblioteca actual. Después entra con el usuario y la contraseña de origen.
+
+La copia no incluye la clave que cifra las credenciales, así que tendrás que volver a escribir las de impresoras, cámaras,
+notificaciones y otros servicios. Tampoco incluye los perfiles propios de OrcaSlicer ni los ajustes de StepWeave.
+
+**Copiando la carpeta `/data` completa.** Lo conserva todo, también las credenciales, los perfiles propios y StepWeave:
 
 1. Detén PrintStash en Pinokio (o con `native/stop.sh`). En la carpeta de tu `docker-compose.yml` (PowerShell o Linux):
 

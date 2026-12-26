@@ -5249,6 +5249,13 @@
   "Saved to an existing Model. Open it to review files and revisions.": "已保存到现有模型。打开模型以查看文件和版本。",
   "settings.backupFilenameInvalid": "请使用原始 PrintStash 备份文件名。如果文件已重命名，请重新下载备份。",
   "settings.backupArchiveInvalid": "此文件不是有效的 PrintStash 备份。请下载或创建新备份，然后上传。",
+  "settings.backupPathTitle": "此备份来自其他路径",
+  "settings.backupPathDescription": "其资料库存储在不同的文件夹中。是否将备份调整为此安装的文件夹？已保存的打印机和服务凭据可能需要重新输入。",
+  "settings.backupPathSource": "备份的文件夹",
+  "settings.backupPathCurrent": "此安装的文件夹",
+  "settings.backupPathAccept": "是，进行调整",
+  "settings.backupPathRefused": "无法导入此备份，因为其资料库路径与此安装的路径不同。",
+  "settings.backupCredentialsCleared": "部分已保存的凭据无法在此读取，已从备份中移除。恢复后，请为您的打印机和服务重新输入凭据。",
   "settings.backupAlreadyExists": "此备份副本已存在。请使用列表中的备份，或选择其他压缩包。",
   "similarity.matchesTab": "匹配项",
   "similarity.settingsTab": "分析设置",
@@ -6970,6 +6977,9 @@
   "insights.referenceWithSetting": "{comparison}（{dimension} · {value}）",
   "settings.backupCreatedFiles": {
     "other": "备份已创建 — {count} 个文件，{size} MB"
+  },
+  "settings.backupAdaptedFiles": {
+    "other": "备份已调整并上传 — {count} 个文件"
   },
   "settings.backupUploadedFiles": {
     "other": "备份已上传 — {count} 个文件"

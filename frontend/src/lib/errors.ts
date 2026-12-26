@@ -307,6 +307,7 @@ const ERROR_MESSAGES = {
   backup_archive_invalid: "settings.backupArchiveInvalid",
   backup_manifest_invalid: "settings.backupArchiveInvalid",
   backup_already_exists: "settings.backupAlreadyExists",
+  backup_library_path_differs: "settings.backupPathRefused",
   backup_destination_required: "Select at least one available destination for this backup.",
   backup_all_destinations_failed:
     "The backup couldn't be saved to any selected destination. Check each destination and try again.",

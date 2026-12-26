@@ -18,6 +18,7 @@ import {
   backupFromJob,
   type BackupMeta,
   type BackupRestoreResult,
+  type UploadedBackup,
   type UnownedBackupCandidate,
   type UnownedS3BackupCandidate,
   type UnownedRemoteBackupCandidate,
@@ -27,7 +28,7 @@ import { backupRunKeys } from "./settings-backup-runs";
 
 export type BackupCommand = { session: number } & (
   | { kind: "create" }
-  | { kind: "upload"; file: File }
+  | { kind: "upload"; file: File; adaptPaths: boolean }
   | { kind: "delete" | "restore" | "download"; target: BackupMeta }
   | { kind: "adopt-local"; target: UnownedBackupCandidate }
   | { kind: "adopt-s3"; target: UnownedS3BackupCandidate }
@@ -35,6 +36,7 @@ export type BackupCommand = { session: number } & (
 );
 export type BackupReceipt =
   | { kind: "saved"; backup: BackupMeta }
+  | { kind: "uploaded"; backup: UploadedBackup }
   | { kind: "restored"; result: BackupRestoreResult }
   | { kind: "deleted" | "downloaded" | "adopted" };
 
@@ -156,9 +158,9 @@ export function useBackupCommand() {
           return { kind: "saved", backup };
         }
         case "upload": {
-          const backup = await uploadBackup(command.file, options);
+          const backup = await uploadBackup(command.file, command.adaptPaths, options);
           await publish(backup);
-          return { kind: "saved", backup };
+          return { kind: "uploaded", backup };
         }
         case "delete": {
           await deleteBackup(command.target.backup_id, command.target.source_ref, options);

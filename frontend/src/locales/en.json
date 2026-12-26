@@ -5298,6 +5298,13 @@
   "Saved to an existing Model. Open it to review files and revisions.": "Saved to an existing Model. Open it to review files and revisions.",
   "settings.backupFilenameInvalid": "Use the original PrintStash backup filename. Download the backup again if it was renamed.",
   "settings.backupArchiveInvalid": "This file is not a valid PrintStash backup. Download or create a new backup, then upload it.",
+  "settings.backupPathTitle": "This backup comes from another path",
+  "settings.backupPathDescription": "Its library was stored in a different folder. Do you want to adapt the backup to this installation's folder? Saved printer and service credentials may need to be entered again.",
+  "settings.backupPathSource": "Backup folders",
+  "settings.backupPathCurrent": "This installation's folders",
+  "settings.backupPathAccept": "Yes, adapt it",
+  "settings.backupPathRefused": "This backup can't be imported because its library path is different from this installation's.",
+  "settings.backupCredentialsCleared": "Some saved credentials couldn't be read here and were removed from the backup. After restoring it, enter them again for your printers and services.",
   "settings.backupAlreadyExists": "This backup copy already exists. Use the listed backup or choose a different archive.",
   "similarity.matchesTab": "Matches",
   "similarity.settingsTab": "Analysis settings",
@@ -7034,6 +7041,10 @@
   "settings.backupCreatedFiles": {
     "one": "Backup created — {count} file, {size} MB",
     "other": "Backup created — {count} files, {size} MB"
+  },
+  "settings.backupAdaptedFiles": {
+    "one": "Backup adapted and uploaded — {count} file",
+    "other": "Backup adapted and uploaded — {count} files"
   },
   "settings.backupUploadedFiles": {
     "one": "Backup uploaded — {count} file",

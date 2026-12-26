@@ -2497,6 +2497,81 @@ describe("SettingsPanel", () => {
       ).toHaveLength(2);
     });
 
+    describe("from a library at another path", () => {
+      const refusal = () =>
+        json(
+          {
+            detail: {
+              code: "backup_library_path_differs",
+              source: { data_dir: "/data/files", thumb_dir: "/data/thumbs" },
+              current: { data_dir: "/home/me/data/files", thumb_dir: "/home/me/data/thumbs" },
+            },
+          },
+          409,
+        );
+      const REFUSED_MESSAGE =
+        "This backup can't be imported because its library path is different from this installation's.";
+
+      async function uploadForeign(cleared_credentials = 0) {
+        const app = renderSettings({
+          at: "/settings?section=backup",
+          routes: {
+            "POST /api/v1/backups/upload": (url) =>
+              url.includes("adapt_paths=true")
+                ? json({ ...BACKUP, paths_adapted: true, cleared_credentials }, 201)
+                : refusal(),
+          },
+        });
+        await userEvent.upload(
+          await screen.findByLabelText("Upload backup archive"),
+          new File(["archive"], "printstash-backup-docker.tar.gz", { type: "application/gzip" }),
+        );
+        const dialog = within(await screen.findByRole("dialog"));
+        const uploads = () =>
+          app.requestsWithMethod("POST").filter((call) => call.url.includes("/backups/upload"));
+        return { dialog, uploads };
+      }
+
+      it("shows both paths before importing it", async () => {
+        const { dialog, uploads } = await uploadForeign();
+
+        expect(dialog.getByText("/data/files")).toBeVisible();
+        expect(dialog.getByText("/home/me/data/files")).toBeVisible();
+        expect(uploads()).toHaveLength(1);
+      });
+
+      it("explains why it was not imported after a no", async () => {
+        const { dialog, uploads } = await uploadForeign();
+
+        await userEvent.click(dialog.getByRole("button", { name: "No" }));
+
+        expect(await screen.findByText(REFUSED_MESSAGE)).toBeVisible();
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(uploads()).toHaveLength(1);
+      });
+
+      it("sends it again with consent after a yes", async () => {
+        const { dialog, uploads } = await uploadForeign();
+
+        await userEvent.click(dialog.getByRole("button", { name: "Yes, adapt it" }));
+
+        expect(await screen.findByText("Backup adapted and uploaded — 42 files")).toBeVisible();
+        expect(screen.getByText(BACKUP.backup_id)).toBeVisible();
+        expect(uploads().map((call) => call.url)).toEqual([
+          expect.stringMatching(/upload$/),
+          expect.stringMatching(/upload\?adapt_paths=true$/),
+        ]);
+      });
+
+      it("warns about credentials that must be entered again", async () => {
+        const { dialog } = await uploadForeign(2);
+
+        await userEvent.click(dialog.getByRole("button", { name: "Yes, adapt it" }));
+
+        expect(await screen.findByText(/enter them again for your printers/)).toBeVisible();
+      });
+    });
+
     it("uploads the selected backup archive", async () => {
       const user = userEvent.setup();
       let uploaded: FormDataEntryValue | null = null;

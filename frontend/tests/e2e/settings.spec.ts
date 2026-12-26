@@ -695,7 +695,7 @@ test.describe("settings route", () => {
     await expect(install).toBeVisible();
     await expect(install).toHaveAttribute(
       "href",
-      "https://github.com/RafaelReyesCarmona/PrintStash-Slice/blob/main/browser-extension/INSTALL.md",
+      "https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo",
     );
     await expect(install).toHaveAttribute("target", "_blank");
     await expect(install).toHaveAttribute("rel", "noopener noreferrer");

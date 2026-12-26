@@ -36,7 +36,9 @@ for the store's privacy-policy URL; the site also provides a Spanish version.
 ## Install
 
 1. In PrintStash, create a browser pairing code in **Settings → Imports**.
-2. Build it with `pnpm install && pnpm build`. In Chrome, open
+2. In Chrome, install it from the
+   [Chrome Web Store](https://chromewebstore.google.com/detail/printstash-slice/mokoaldodohoihdpohjjmblceamicpeo).
+   To run a local build instead, build it with `pnpm install && pnpm build`. In Chrome, open
    `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**,
    and select `browser-extension/.output/chrome-mv3`. For Firefox, run
    `pnpm zip:firefox` and load the local XPI temporarily from

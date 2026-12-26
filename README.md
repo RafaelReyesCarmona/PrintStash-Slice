@@ -488,13 +488,18 @@ Necesitas una cuenta de administrador, y que el servidor de PrintStash Slice lle
    | **Elegoo Centauri Carbon 2** (beta) | IP y código de acceso, con *LAN Only* activado en la impresora |
 
 3. Si quieres, pulsa **Elegir modelo de impresora** para que aparezca su imagen.
-4. Pulsa **Añadir impresora**. Cuando conecte, la verás en la lista con su estado y sus temperaturas:
+4. Pulsa **Añadir impresora**. Este es el formulario relleno para una Sovol SV06 con Klipper:
+
+   ![Formulario Añadir impresora relleno para una Sovol SV06 con Klipper, con la URL de Moonraker](screenshots/39-impresoras_formulario.png)
+
+Cuando conecte, la verás en la lista con su estado y sus temperaturas:
 
 ![Lista de impresoras con una Sovol SV06 conectada por Moonraker y el botón Añadir impresora](screenshots/35-impresoras_lista.png)
 
 > [!TIP]
 > Usa la **dirección IP** de la impresora. Los nombres terminados en `.local` no suelen funcionar desde el contenedor
-> de Docker. Reserva esa IP en el router para que no cambie.
+> de Docker. Reserva esa IP en el router para que no cambie. En Klipper, el puerto `7125` es el de Moonraker; si entras
+> por Mainsail o Fluidd, suele servir también la dirección sin puerto, como en la captura.
 
 ### 2. Enviar el modelo a la impresora
 

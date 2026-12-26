@@ -110,3 +110,4 @@ h3.method{margin:48px 0 10px;padding-top:28px;border-top:1px solid var(--line);f
 ol.plain{padding-left:22px}
 ol.plain li{margin:8px 0}
 ol.plain code{overflow-wrap:anywhere}
+.split.form .shot{max-width:480px;width:100%;justify-self:center}

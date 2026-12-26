@@ -95,7 +95,7 @@ video{display:block;background:#000}
 .vwrap .fs:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 @media (max-width:700px){.grid.videos .shot{flex-basis:100%}}
 .callout.warn{border-left-color:var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--card))}
-@media (max-width:1060px){nav.main{display:none}.bar .btn{margin-left:auto}}
+@media (max-width:1140px){nav.main{display:none}.bar .btn{margin-left:auto}}
 @media (max-width:860px){
   .split,.split.rev{grid-template-columns:1fr}.split.rev .copy{order:0}
   nav.main{display:none}.fgrid{grid-template-columns:1fr 1fr}
@@ -110,3 +110,4 @@ h3.method{margin:48px 0 10px;padding-top:28px;border-top:1px solid var(--line);f
 ol.plain{padding-left:22px}
 ol.plain li{margin:8px 0}
 ol.plain code{overflow-wrap:anywhere}
+.split.form .shot{max-width:480px;width:100%;justify-self:center}

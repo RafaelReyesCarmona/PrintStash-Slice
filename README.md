@@ -128,6 +128,7 @@ En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranq
 | `PRINTSTASH_PORT` | `3030` | Puerto local; usa también los dos siguientes |
 | `PRINTSTASH_BIND` | `127.0.0.1` | `0.0.0.0` lo abre a la red local (crea antes la cuenta de administrador) |
 | `PRINTSTASH_DISTRO` | `Ubuntu-24.04` | Distribución de WSL2, solo en Windows |
+| `PRINTSTASH_DATA` | vacío | Carpeta de datos dentro de Linux; vacío usa `~/.local/share/printstash-slice/data` |
 | `ORCA_BIN` | vacío | Ruta dentro de Linux a tu propio OrcaSlicer; se aplica también al instalar |
 
 - **Datos:** están dentro de Linux, en `~/.local/share/printstash-slice/data`, y no en la carpeta de Pinokio. En
@@ -135,7 +136,33 @@ En **Configure** puedes cambiar estos valores; se aplican en el siguiente arranq
 - **Detén la aplicación con *Stop* antes de cerrar Pinokio.**
 - **Actualizar** trae la última versión del repositorio y repite la instalación. Haz antes una copia de seguridad.
 - **Desinstalar** quita el programa y conserva los datos. Hazlo antes de borrar la aplicación en Pinokio.
-- **Ya lo usas con Docker:** esta instalación empieza con una biblioteca vacía y no toca la de Docker.
+- **Ya lo usas con Docker:** esta instalación empieza con una biblioteca vacía y no toca la de Docker. Para traerla,
+  sigue los pasos de [pasar la biblioteca de Docker](#pasar-la-biblioteca-de-docker).
+
+### Pasar la biblioteca de Docker
+
+Una copia de seguridad hecha con Docker **no se puede restaurar** en una instalación sin Docker con otra carpeta de datos:
+da el error `backup_restore_key_outside_storage`, porque guarda rutas de `/data`. Tampoco incluye la clave que cifra
+las credenciales. Copia la carpeta `/data` completa, que lo trae todo: modelos, usuarios, ajustes y perfiles propios.
+
+1. Detén PrintStash en Pinokio (o con `native/stop.sh`). En la carpeta de tu `docker-compose.yml` (PowerShell o Linux):
+
+   ```bash
+   docker compose stop
+   docker run --rm --volumes-from "$(docker compose ps -aq printstash)" -v "${PWD}:/salida" alpine tar czf /salida/printstash-datos.tar.gz -C /data .
+   ```
+
+2. Dentro de Linux (en Windows, `wsl -d Ubuntu-24.04`), en la carpeta donde está ese archivo:
+
+   ```bash
+   sudo mkdir /data && sudo tar xzf printstash-datos.tar.gz -C /data && sudo chown -R "$(id -u):$(id -g)" /data
+   ```
+
+3. Pon `PRINTSTASH_DATA=/data` en **Configure** de Pinokio, o delante de `bash native/start.sh`, y arranca.
+   Entra con tu usuario y contraseña de Docker.
+
+El volumen de Docker no se modifica. No uses las dos instalaciones a la vez: desde ese momento son bibliotecas distintas.
+Guarda `printstash-datos.tar.gz` en un lugar seguro, porque contiene la clave y tus credenciales cifradas.
 
 ### Mantener las imágenes actualizadas
 

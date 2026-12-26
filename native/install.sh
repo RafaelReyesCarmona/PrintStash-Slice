@@ -26,9 +26,14 @@ check_system() {
   glibc=$(getconf GNU_LIBC_VERSION | cut -d' ' -f2)
   [ "$(printf '%s\n' 2.39 "$glibc" | sort -V | head -1)" = 2.39 ] ||
     die "OrcaSlicer necesita Ubuntu 24.04 o posterior (glibc 2.39; aquí hay $glibc)."
-  case "$PRINTSTASH_HOME" in
-    /mnt/[a-z]/*) die "PRINTSTASH_HOME debe estar en el disco de Linux, no en $PRINTSTASH_HOME." ;;
-  esac
+  local folder
+  for folder in "$PRINTSTASH_HOME" "$PRINTSTASH_DATA"; do
+    case "$folder" in
+      /mnt/[a-z]/*) die "$folder está en el disco de Windows. Usa una carpeta de Linux." ;;
+      /*) ;;
+      *) die "La ruta debe ser absoluta: $folder" ;;
+    esac
+  done
   if is_running; then
     die "PrintStash está en marcha. Detenlo antes con: bash native/stop.sh"
   fi
@@ -58,6 +63,16 @@ install_packages() {
   if [ "$nginx_is_new" = 1 ] && [ -d /run/systemd/system ]; then
     as_root systemctl disable --now nginx
   fi
+}
+
+# Fuera de la carpeta personal (p. ej. /data) solo root puede crear la de datos.
+prepare_data() {
+  mkdir -p "$PRINTSTASH_DATA" 2>/dev/null || true
+  [ ! -w "$PRINTSTASH_DATA" ] || return 0
+  # Una carpeta con contenido de otro usuario no es nuestra: no se cambia de dueño.
+  [ ! -e "$PRINTSTASH_DATA" ] || die "No puedes escribir en $PRINTSTASH_DATA."
+  say "Carpeta de datos: $PRINTSTASH_DATA"
+  as_root install -d -m 700 -o "$(id -u)" -g "$(id -g)" "$PRINTSTASH_DATA"
 }
 
 # download URL DESTINO SHA256
@@ -167,6 +182,7 @@ check_system
 rm -f "$INSTALLED"
 mkdir -p "$APP" "$TOOLS"
 install_packages
+prepare_data
 install_uv
 install_node
 install_orca

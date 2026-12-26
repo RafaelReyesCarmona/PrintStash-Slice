@@ -13,7 +13,9 @@ for port in "$PRINTSTASH_PORT" "$API_PORT" "$WORKER_PORT"; do
 done
 
 umask 077
-mkdir -p "$RUN" "$LOGS" "$RUN/tmp" "$RUN/orca-jobs" "$PRINTSTASH_DATA"
+mkdir -p "$RUN" "$LOGS" "$RUN/tmp" "$RUN/orca-jobs"
+mkdir -p "$PRINTSTASH_DATA" 2>/dev/null && [ -w "$PRINTSTASH_DATA" ] ||
+  die "No se puede usar $PRINTSTASH_DATA. Repite la instalación para crear la carpeta de datos."
 # Los servicios heredan el bloqueo: si a la sesión anterior la mataron, se espera
 # a que su API cierre la base de datos antes de abrirla otra vez.
 exec 9>"$RUN/lock"

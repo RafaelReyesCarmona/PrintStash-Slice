@@ -19,7 +19,7 @@ import pytest
 from tests.paths import REPO_ROOT
 
 FAKE_SCRIPT = """#!/bin/bash
-echo "${0##*/} $PRINTSTASH_BIND:$PRINTSTASH_PORT data=${XDG_DATA_HOME:-default}" >> "$HOME/calls"
+echo "${0##*/} $PRINTSTASH_BIND:$PRINTSTASH_PORT data=${PRINTSTASH_DATA:-${XDG_DATA_HOME:-default}}" >> "$HOME/calls"
 [ ! -e "$HOME/fail-${0##*/}" ]
 """
 
@@ -142,6 +142,11 @@ class TestStart:
             result = run("start", PRINTSTASH_PORT=port)
 
         assert f"PRINTSTASH-FALLO: El puerto {port}" in result.stderr
+
+    def test_uses_the_chosen_data_folder(self, run: Run, calls: Path):
+        run("start", PRINTSTASH_DATA="/data")
+
+        assert calls.read_text().rstrip().endswith("data=/data")
 
 
 class TestWindows:

@@ -33,6 +33,7 @@ function readSettings() {
     bind: setting("PRINTSTASH_BIND", "127.0.0.1"),
     distro: setting("PRINTSTASH_DISTRO", "Ubuntu-24.04"),
     orca: setting("ORCA_BIN"),
+    data: setting("PRINTSTASH_DATA"),
   }
 }
 
@@ -58,6 +59,7 @@ function native(settings, script) {
     `PRINTSTASH_PORT=${settings.port}`,
     `PRINTSTASH_BIND=${settings.bind}`,
     ...(settings.orca ? [`ORCA_BIN=${settings.orca}`] : []),
+    ...(settings.data ? [`PRINTSTASH_DATA=${settings.data}`] : []),
     "bash",
     `native/${script}`,
   ]

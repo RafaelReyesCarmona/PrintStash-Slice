@@ -10,3 +10,7 @@ PRINTSTASH_DISTRO=Ubuntu-24.04
 
 # Ruta dentro de Linux a tu propio OrcaSlicer. Vacío: se descarga el del proyecto.
 ORCA_BIN=
+
+# Carpeta de datos dentro de Linux. Vacío: ~/.local/share/printstash-slice/data.
+# Pon /data para seguir usando la biblioteca de Docker (pasos en el README).
+PRINTSTASH_DATA=

@@ -60,8 +60,12 @@ class TestGuards:
         assert "sin sudo" in result.stderr
         assert not home.exists()
 
-    def test_refuses_to_install_on_the_windows_disk(self, run: Run):
-        result = run("install.sh", PRINTSTASH_HOME="/mnt/c/printstash")
+    @pytest.mark.parametrize("name", ["PRINTSTASH_HOME", "PRINTSTASH_DATA"])
+    @pytest.mark.parametrize("folder", ["/mnt/c/printstash", "relativa"])
+    def test_refuses_to_install_outside_the_linux_disk(
+        self, run: Run, name: str, folder: str
+    ):
+        result = run("install.sh", **{name: folder})
 
         assert result.returncode == 1
         assert "PRINTSTASH-FALLO" in result.stderr
@@ -84,6 +88,16 @@ class TestStart:
 
         assert result.returncode == 1
         assert f"El puerto {port} está ocupado" in result.stderr
+
+    def test_explains_a_data_folder_it_cannot_use(self, run: Run, home: Path):
+        home.mkdir()
+        (home / ".installed").touch()
+        (home / "file").touch()
+
+        result = run("start.sh", PRINTSTASH_DATA=str(home / "file" / "data"))
+
+        assert result.returncode == 1
+        assert "Repite la instalación" in result.stderr
 
 
 class TestStop:
